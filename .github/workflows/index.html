@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ledger – Assets, Liabilities, Income, Stocks, Inflation &amp; Risk</title>
+<meta name="description" content="Private personal finance tracker with assets, liabilities, equity, income, expenses, stocks, inflation-adjusted values and a risk assessment score. Log spending, income and stock trades, track positions with P&L, see real returns after inflation, and assess liquidity, concentration, leverage, diversification, credit, emergency fund and market risk. Offline, encrypted, optional AI assistance.">
+<meta name="theme-color" id="tc" content="#f3f6fb">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f3f6fb;--surface:#fff;--ink:#14213d;--muted:#5b6780;--line:#e1e7f0;--accent:#3b6fd4;--onacc:#fff;--pos:#1f9d63;--neg:#d8453b;--track:#e6ecf4;--me:#3b6fd4;--shadow:0 1px 2px rgba(20,33,61,.06),0 6px 18px rgba(20,33,61,.07);
+box-sizing:border-box;padding-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px));padding-bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px));color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1524;--surface:#172038;--ink:#eef2fa;--muted:#9aa7c1;--line:#26324f;--accent:#7aa2f0;--onacc:#0b1633;--pos:#3ccf8a;--neg:#ff7068;--track:#26324f;--me:#31559f;--shadow:0 1px 2px rgba(0,0,0,.35),0 6px 18px rgba(0,0,0,.3);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1524;--surface:#172038;--ink:#eef2fa;--muted:#9aa7c1;--line:#26324f;--accent:#7aa2f0;--onacc:#0b1633;--pos:#3ccf8a;--neg:#ff7068;--track:#26324f;--me:#31559f;--shadow:0 1px 2px rgba(0,0,0,.35),0 6px 18px rgba(0,0,0,.3);color-scheme:dark}
+html{scroll-padding-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px));height:100%}
+*{box-sizing:border-box}
+body{margin:0 auto;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:15px;line-height:1.4;display:flex;flex-direction:column;max-width:600px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--surface);border:1px solid var(--line);border-radius:10px;cursor:pointer;padding:7px 12px;min-height:38px;transition:transform .08s}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.5;cursor:wait}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+.top{background:var(--surface);border-radius:0 0 22px 22px;box-shadow:var(--shadow);padding:14px 16px 12px;position:relative;z-index:2}
+.brand{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:800}
+.hello{display:block;border:0;background:transparent;padding:0;min-height:0;font-size:16px;font-weight:700;text-align:left}
+.hero{margin-top:10px}
+.hero .lbl{font-size:12px;color:var(--muted)}
+.big{font-size:32px;font-weight:800;line-height:1.15}.big.neg{color:var(--neg)}
+.sub{font-size:13px;color:var(--muted);min-height:18px}
+.split{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:10px 0 6px;background:var(--track)}
+.split i{display:block;height:100%}#sa{background:var(--pos)}#sl{background:var(--neg)}
+.two{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}.two b{color:var(--ink)}
+.gl{font-size:12px;color:var(--muted);margin-top:6px;white-space:pre-line}
+.bar{height:9px;border-radius:5px;background:var(--track);overflow:hidden;margin-top:3px}.bar i{display:block;height:100%;background:var(--accent);border-radius:5px}
+#chat{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:88%;padding:10px 12px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:var(--shadow)}
+.me{align-self:flex-end;background:var(--me);color:#fff;border-bottom-right-radius:5px}
+.bot{align-self:flex-start;background:var(--surface);border-bottom-left-radius:5px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 0;background:var(--surface)}
+.chips button{flex:none;border-radius:16px;padding:5px 11px;font-size:13px;min-height:34px;border-color:var(--accent);color:var(--accent);background:transparent;white-space:nowrap}
+.comp{display:flex;gap:8px;padding:8px 12px 10px;background:var(--surface)}
+.comp input{flex:1;min-width:0;padding:12px;min-height:46px;font-size:16px;border:1px solid var(--line);border-radius:22px;background:var(--bg)}
+.comp button{background:var(--accent);border-color:var(--accent);color:var(--onacc);font-weight:600;border-radius:22px;min-width:68px}
+.panel{flex:1;overflow-y:auto;padding:14px;animation:fade .2s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.panel{animation:none}button{transition:none}}
+.card{background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:14px;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 10px}
+label{display:block;font-size:13px;color:var(--muted);margin:8px 0 3px}
+.card input,.card select,.card textarea{width:100%;padding:10px;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.card input[type=checkbox]{width:auto;min-height:0;flex:none}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--onacc);font-weight:600;width:100%;padding:11px;margin-top:12px}
+.danger{color:var(--neg);border-color:var(--neg)}
+.inl{display:flex;gap:8px;flex-wrap:wrap}.inl>*{flex:1}
+.it{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.it:first-of-type{border-top:0}.it small{display:block;color:var(--muted)}.it .v{font-weight:700;white-space:nowrap}
+.fl{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.fl:first-of-type{border-top:0}.fl span:last-child{color:var(--muted);text-align:right}
+.sum{display:flex;gap:8px}.sum div{flex:1;background:var(--bg);border-radius:12px;padding:8px 10px;font-size:12px;color:var(--muted)}.sum b{display:block;font-size:17px;color:var(--ink);overflow-wrap:anywhere}
+.stack{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:8px 0}.stack i{display:block;height:100%}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.ins{margin:0;padding-left:18px}.ins li{margin:7px 0}
+.nt{margin:10px 0 0;color:var(--muted);font-size:13px}.empty{color:var(--muted);margin:0}
+.neg{color:var(--neg)}.pos{color:var(--pos)}
+#nav{display:flex;background:var(--surface);box-shadow:0 -4px 16px rgba(20,33,61,.06)}
+#nav button{flex:1;border:0;border-radius:0;background:transparent;padding:6px 2px 8px;font-size:10px;min-height:56px;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#nav .ic{font-size:18px;line-height:1.1}
+#nav button.on{color:var(--accent);font-weight:700;background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.filebtn{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:10px;padding:7px 12px;cursor:pointer;background:var(--surface);font-size:14px;margin:0;min-height:38px}
+#lock{position:fixed;inset:0;z-index:99;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+#lock form{width:100%;max-width:360px;background:var(--surface);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+.mnbar{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:10px}
+.mnbar button{min-height:36px;padding:6px 10px;font-size:13px;flex:none}
+.mnbar b{flex:1;text-align:center;font-size:15px}
+/* Risk card */
+.rk-row{padding:9px 0;border-top:1px solid var(--line)}
+.rk-row:first-of-type{border-top:0}
+.rk-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;margin-bottom:4px}
+.rk-top b{font-weight:600}
+.rk-top span.rk-num{font-weight:700;font-variant-numeric:tabular-nums}
+.rk-badge{display:inline-block;padding:3px 10px;border-radius:10px;font-size:12px;font-weight:700;margin-left:8px}
+</style>
+</head>
+<body>
+<div id="lock" hidden><form id="lf" role="dialog" aria-modal="true" aria-labelledby="lh"><h2 id="lh">Ledger is locked</h2><p class="nt" style="margin:0 0 12px">Enter your passphrase to open your records.</p><label for="lp">Passphrase</label><input id="lp" type="password" autocomplete="current-password" required><div id="lcW" hidden><label for="lc">Repeat passphrase</label><input id="lc" type="password" autocomplete="new-password"></div><button class="primary" type="submit" id="lb">Unlock</button><p class="nt" id="lm" aria-live="polite"></p></form></div>
+
+<header class="top">
+  <div class="brand">Ledger</div><button id="hello" class="hello"></button>
+  <div class="hero"><div class="lbl">Equity (net worth)</div><div class="big" id="nw">0</div><div class="sub" id="nws"></div>
+    <div class="split"><i id="sa"></i><i id="sl"></i></div>
+    <div class="two"><span>Assets <b id="ta"></b></span><span>Liabilities <b id="tl"></b></span></div>
+    <div class="gl" id="gl" hidden></div>
+    <div class="bar" id="gb" hidden><i id="gbi"></i></div></div>
+</header>
+
+<div id="chat" role="log" aria-live="polite"></div>
+
+<div class="panel" id="pList" hidden>
+  <div class="card"><h2 id="lT"></h2><button class="primary" id="lAdd" style="margin-top:0"></button></div>
+  <div id="lBody"></div>
+</div>
+
+<div class="panel" id="pFlows" hidden><div id="fBody"></div></div>
+
+<div class="panel" id="pPortfolio" hidden><div id="pfBody"></div></div>
+
+<div class="panel" id="pAnalyse" hidden><div id="aBody"></div></div>
+
+<div class="panel" id="pSet" hidden>
+  <div class="card"><h2>Settings</h2><form id="sf">
+    <label for="sn">Your name</label><input id="sn" maxlength="40" autocomplete="name">
+    <label for="sc">Currency</label><select id="sc"><option value="INR">₹ Indian rupee</option><option value="USD">$ US dollar</option><option value="EUR">€ Euro</option><option value="GBP">£ Pound</option><option value="AED">AED Dirham</option></select>
+    <label for="st">Appearance</label><select id="st"><option value="auto">Match my phone</option><option value="light">Light</option><option value="dark">Dark</option></select>
+    <label for="sI">Inflation % per year (used for real values)</label><input id="sI" type="number" inputmode="decimal" min="0" max="30" step="any">
+    <label for="sg">Target net worth in today's money (optional)</label><input id="sg" type="number" inputmode="decimal" min="0" step="any">
+    <label for="sGy">Years until your target</label><input id="sGy" type="number" inputmode="decimal" min="1" max="50" step="1">
+    <label for="si">Monthly income (optional, for the payment burden check)</label><input id="si" type="number" inputmode="decimal" min="0" step="any">
+    <label for="sx">Monthly expenses (optional, for the emergency fund check)</label><input id="sx" type="number" inputmode="decimal" min="0" step="any">
+    <button class="primary" type="submit">Save settings</button></form><p class="nt" id="sm" aria-live="polite"></p></div>
+
+  <div class="card"><h2>AI (optional)</h2>
+    <p class="nt" style="margin:0 0 10px">When enabled, unclear chat messages (and a small summary when you tap Get insights) are sent to Google's Gemini service. Leave off to keep everything on your device.</p>
+    <label for="aiK">Gemini API key — <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--accent)">get one free</a></label>
+    <input id="aiK" type="password" autocomplete="off" placeholder="AIza...">
+    <label for="aiOn" style="display:flex;align-items:center;gap:8px;margin-top:12px;cursor:pointer">
+      <input type="checkbox" id="aiOn">
+      <span>Use AI for tricky commands and insights</span>
+    </label>
+    <div class="inl" style="margin-top:10px">
+      <button id="aiSave" type="button">Save AI settings</button>
+      <button id="aiTest" type="button">Test connection</button>
+    </div>
+    <p class="nt" id="aiM" aria-live="polite"></p>
+  </div>
+
+  <div class="card"><h2>Privacy lock</h2><p class="nt" id="pvS" style="margin:0 0 10px"></p>
+    <form id="pvf"><label for="pv1">New passphrase (at least 8 characters)</label><input id="pv1" type="password" autocomplete="new-password" minlength="8"><label for="pv2">Repeat passphrase</label><input id="pv2" type="password" autocomplete="new-password" minlength="8"><button class="primary" type="submit" id="pvB">Turn on lock</button></form>
+    <div class="inl" style="margin-top:10px"><button id="pvLock" type="button">Lock now</button><button id="pvOff" type="button">Turn off lock</button></div><p class="nt" id="pvM" aria-live="polite"></p></div>
+  <div class="card"><h2>Backup</h2><p class="nt" style="margin:0 0 10px">Save your records so you can keep them in Google Drive or move them to another phone.</p>
+    <div class="inl"><button id="bExp" type="button">Save backup file</button><button id="bCopy" type="button">Copy backup text</button></div>
+    <label for="bPw">Backup passphrase (required, at least 8 characters; needed to restore)</label><input id="bPw" type="password" autocomplete="off">
+    <label for="bTxt">Backup text (copy it, or paste a backup here to restore)</label><textarea id="bTxt" rows="4" spellcheck="false" style="font-size:13px"></textarea>
+    <div class="inl" style="margin-top:8px"><button id="bRes" type="button">Restore from text</button><label class="filebtn">Choose file<input id="bFile" type="file" accept=".json,application/json,text/plain" hidden></label></div><p class="nt" id="bMsg" aria-live="polite"></p></div>
+  <div class="card"><h2>Erase everything</h2><p class="nt" style="margin:0 0 10px">Deletes all items and history from this device. Make a backup first.</p><button id="wipe" class="danger" style="width:100%">Erase all data</button><p class="nt" id="wM" aria-live="polite"></p></div>
+</div>
+
+<div class="card" id="edBox" hidden><h2 id="edT"></h2>
+  <form id="edF"><label for="en">Name</label><input id="en" maxlength="40" required>
+    <label for="ec">Category</label><select id="ec"></select>
+    <label for="ev" id="evL">Current value</label><input id="ev" type="number" inputmode="decimal" min="0" step="any" required>
+    <div id="esW"><label for="es">Lent / borrowed since (optional)</label><input id="es" type="date"></div>
+    <div id="erW"><label for="er" id="erL">Interest rate % per year (optional)</label><input id="er" type="number" inputmode="decimal" min="0" max="100" step="any"></div>
+    <div id="eeW"><label for="ee">Monthly EMI / payment (optional)</label><input id="ee" type="number" inputmode="decimal" min="0" step="any"></div>
+    <button class="primary" type="submit">Save</button></form>
+  <div class="inl" style="margin-top:10px"><button id="edX" type="button">Cancel</button><button id="edD" type="button" class="danger">Delete</button></div></div>
+
+<div class="card" id="stBox" hidden><h2 id="stT"></h2>
+  <form id="stF">
+    <div id="stSymW">
+      <label for="stSym">Symbol</label><input id="stSym" maxlength="20" placeholder="TCS" required autocomplete="off">
+      <label for="stName">Name (optional)</label><input id="stName" maxlength="60" placeholder="Tata Consultancy">
+      <label for="stSec">Sector (optional)</label><input id="stSec" maxlength="30" placeholder="IT">
+    </div>
+    <div id="stTradeW">
+      <label for="stSide">Type</label><select id="stSide"><option value="buy">Buy</option><option value="sell">Sell</option></select>
+      <label for="stQty">Quantity</label><input id="stQty" type="number" inputmode="decimal" min="0" step="any" required>
+      <label for="stPr">Price per share</label><input id="stPr" type="number" inputmode="decimal" min="0" step="any" required>
+      <label for="stFee">Fees (optional)</label><input id="stFee" type="number" inputmode="decimal" min="0" step="any">
+      <label for="stDate">Date</label><input id="stDate" type="date">
+    </div>
+    <div id="stPriceW">
+      <label for="stLastPr">Current price</label><input id="stLastPr" type="number" inputmode="decimal" min="0" step="any" required>
+    </div>
+    <button class="primary" type="submit">Save</button>
+  </form>
+  <div class="inl" style="margin-top:10px"><button id="stX" type="button">Cancel</button></div>
+  <p class="nt" id="stErr" aria-live="polite"></p>
+</div>
+
+<div class="chips" id="chips" aria-label="Quick examples"></div>
+<form class="comp" id="comp"><input id="msg" autocomplete="off" placeholder="e.g. savings 250000" aria-label="Type an update" maxlength="200"><button type="submit">Add</button></form>
+<nav id="nav">
+  <button data-t="chat" class="on"><span class="ic" aria-hidden="true">🏠</span><span>Home</span></button>
+  <button data-t="assets"><span class="ic" aria-hidden="true">💰</span><span>Assets</span></button>
+  <button data-t="debts"><span class="ic" aria-hidden="true">💳</span><span>Debts</span></button>
+  <button data-t="flows"><span class="ic" aria-hidden="true">💵</span><span>Flows</span></button>
+  <button data-t="portfolio"><span class="ic" aria-hidden="true">📈</span><span>Stocks</span></button>
+  <button data-t="analyse"><span class="ic" aria-hidden="true">📊</span><span>Analyse</span></button>
+  <button data-t="settings"><span class="ic" aria-hidden="true">⚙️</span><span>More</span></button>
+</nav>
+
+<script>
+(function(){
+var KEY='ledger:v1',EKEY='ledger:enc',mem=null,ckey=null,csalt=null,wq=Promise.resolve(),saveFail=false;
+var CURS={INR:['₹','en-IN'],USD:['$','en-US'],EUR:['€','en-IE'],GBP:['£','en-GB'],AED:['AED ','en-AE']};
+var ACATS=['Cash & bank','Investments','Gold & jewellery','Property','Vehicle','Retirement','Lent to others','Other'];
+var LCATS=['Home loan','Vehicle loan','Personal loan','Education loan','Credit card','Borrowed from others','Other debt'];
+var ICATS=['Salary','Business','Rent received','Interest & dividends','Gifts','Other income'];
+var ECATS=['Housing','Food','Transport','Utilities','Health','Education','Lifestyle','Insurance','Taxes','Other expense'];
+var PCAT_A='Lent to others',PCAT_L='Borrowed from others';
+var COL=['#3b6fd4','#1f9d63','#e09a1a','#c9457a','#7a5cd6','#14a3b8','#8a94a6','#d8453b'];
+var LIQUID_CATS={'Cash & bank':1,'Investments':1,'Gold & jewellery':1};
+var HELP='Things you can type:\n• savings 250000 — add or set an asset\n• home loan 30 lakh at 8.5% emi 25000 — add a loan\n• lent 5000 to ravi — money you lent someone\n• borrowed 10000 from sam — money you borrowed\n• paid 5000 home loan — pay down a loan\n• spent 500 food — log an expense\n• received 60000 salary — log income\n• income 60000 salary / expense 15000 rent — budget items\n• budget 5000 food — category budget\n• buy 10 tcs at 3800 — buy shares\n• sell 5 tcs at 4000 / sell all tcs at 4000\n• tcs price 3900 — update last known price\n• portfolio — see holdings & P&L\n• /help — show this list\nSet inflation % and goal years in Settings for real values, and see the Risk assessment in Analyse.';
+var CURRENT_V=3;
+var MIGRATIONS={
+  2:function(s){if(!s.stocks)s.stocks={quotes:{},trades:[]};if(!s.budgets)s.budgets={};return s;},
+  3:function(s){if(s.infl==null)s.infl=6;if(s.goalYears==null)s.goalYears=10;return s;}
+};
+function blank(){return {v:CURRENT_V,cur:'INR',name:'',goal:0,goalYears:10,infl:6,inc:0,exp:0,theme:'auto',aiKey:'',aiOn:false,items:[],tx:[],budgets:{},stocks:{quotes:{},trades:[]},snaps:{},log:[]};}
+var state=blank();
+var kind='asset',editId=null,viewMonth=todayMonth(),stockEditMode='',stockEditSym='';
+function todayMonth(){return iso(new Date()).slice(0,7);}
+function $(id){return document.getElementById(id);}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+function iso(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(x<10?'0':'')+x;}
+function pd(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
+var today=iso(new Date());
+function lab(k){return pd(k).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});}
+function monthName(m){return new Date(+m.slice(0,4),+m.slice(5)-1,1).toLocaleDateString(undefined,{month:'long',year:'numeric'});}
+function prevMonth(m){var y=+m.slice(0,4),mo=+m.slice(5);if(mo===1)return (y-1)+'-12';return y+'-'+(mo-1<10?'0':'')+(mo-1);}
+function nextMonth(m){var y=+m.slice(0,4),mo=+m.slice(5);if(mo===12)return (y+1)+'-01';return y+'-'+(mo+1<10?'0':'')+(mo+1);}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function money(v){var c=CURS[state.cur]||CURS.INR;return (v<0?'−':'')+c[0]+new Intl.NumberFormat(c[1],{maximumFractionDigits:0}).format(Math.abs(Math.round(v)));}
+function short(v){var a=Math.abs(v),s=v<0?'−':'';if(state.cur==='INR'){if(a>=1e7)return s+(a/1e7).toFixed(2)+' crore';if(a>=1e5)return s+(a/1e5).toFixed(2)+' lakh';return '';}
+  if(a<1e4)return '';return s+new Intl.NumberFormat((CURS[state.cur]||CURS.USD)[1],{notation:'compact',maximumFractionDigits:2}).format(a);}
+function pct(x){return Math.round(x*100)+'%';}
+function inflRate(){return Math.max(0,Math.min(0.30,(state.infl||0)/100));}
+function realOf(nomPct){var r=nomPct/100,i=inflRate();if(i===0)return nomPct;return ((1+r)/(1+i)-1)*100;}
+function inflateYears(amount,years){return amount*Math.pow(1+inflRate(),years);}
+function yearsFromToday(dateStr){var ms=new Date()-pd(dateStr);return Math.max(0,ms/(365.25*24*3600*1000));}
+function inflateFromDate(amount,dateStr){return amount*Math.pow(1+inflRate(),yearsFromToday(dateStr));}
+function applyTheme(){var t=state.theme||'auto',root=document.documentElement;if(t==='auto')root.removeAttribute('data-theme');else root.setAttribute('data-theme',t);var bg='';try{bg=getComputedStyle(root).getPropertyValue('--bg').trim();}catch(e){}var mt=$('tc');if(mt&&bg)mt.setAttribute('content',bg);}
+function normalizeState(s){
+  if(!s||typeof s!=='object')s={};var d=blank();for(var k in d)if(s[k]==null)s[k]=d[k];
+  if(!s.stocks||typeof s.stocks!=='object')s.stocks={quotes:{},trades:[]};
+  if(!s.stocks.quotes)s.stocks.quotes={};if(!s.stocks.trades)s.stocks.trades=[];
+  if(!s.budgets)s.budgets={};if(s.infl==null)s.infl=6;if(s.goalYears==null)s.goalYears=10;
+  return s;
+}
+function migrate(s){
+  if(!s||typeof s!=='object')return blank();
+  var from=parseInt(s.v)||1;
+  if(from===CURRENT_V)return normalizeState(s);
+  if(from>CURRENT_V){console.warn('Ledger data is v'+from+', build is v'+CURRENT_V+'. Leaving as-is.');return normalizeState(s);}
+  for(var v=from+1;v<=CURRENT_V;v++){if(MIGRATIONS[v])s=MIGRATIONS[v](s)||s;s.v=v;}
+  return normalizeState(s);
+}
+function load(){try{var r=localStorage.getItem(KEY);if(r){var s=JSON.parse(r);if(s&&s.items)state=s;}}catch(e){if(mem)state=mem;}state=migrate(state);}
+function save(){mem=state;
+  if(ckey){var txt=JSON.stringify(state);wq=wq.then(function(){if(!ckey)return null;return encJSON(ckey,csalt,txt);}).then(function(o){if(!o||!ckey)return;try{localStorage.setItem(EKEY,JSON.stringify(o));saveFail=false;}catch(e){saveFail=true;}}).catch(function(){saveFail=true;});return;}
+  try{localStorage.setItem(KEY,JSON.stringify(state));saveFail=false;}catch(e){saveFail=true;}}
+function canCrypto(){return !!(window.crypto&&window.crypto.subtle&&window.TextEncoder);}
+function b64(buf){var a=new Uint8Array(buf),s='',i;for(i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s);}
+function unb64(s){var b=atob(s),a=new Uint8Array(b.length),i;for(i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
+function deriveKey(p,salt,iter){return crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveKey']).then(function(km){return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);});}
+function encJSON(key,salt,text){var iv=crypto.getRandomValues(new Uint8Array(12));return crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,new TextEncoder().encode(text)).then(function(ct){return {enc:1,alg:'AES-GCM',kdf:'PBKDF2-SHA256',iter:250000,salt:b64(salt),iv:b64(iv),ct:b64(ct)};});}
+function decJSON(key,o){return crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(o.iv)},key,unb64(o.ct)).then(function(buf){return new TextDecoder().decode(buf);});}
+function boot(){var s=null;try{s=localStorage.getItem(EKEY);}catch(e){}if(s){showLock(s);return;}if(canCrypto()){showSetup();return;}start();}
+function showSetup(){
+  $('lock').hidden=false;$('lcW').hidden=false;$('lh').textContent='Protect your records';$('lb').textContent='Create passphrase';
+  $('lm').textContent='At least 8 characters. It cannot be recovered if you forget it.';
+  $('lf').onsubmit=function(e){e.preventDefault();var a=$('lp').value;
+    if(a.length<8){$('lm').textContent='Use at least 8 characters.';return;}
+    if(a!==$('lc').value){$('lm').textContent='The two passphrases do not match.';return;}
+    $('lm').textContent='Encrypting...';load();var salt=crypto.getRandomValues(new Uint8Array(16));
+    deriveKey(a,salt,250000).then(function(k){ckey=k;csalt=salt;save();return wq;}).then(function(){
+      if(saveFail||!localStorage.getItem(EKEY)){ckey=null;csalt=null;throw 0;}
+      localStorage.removeItem(KEY);mem=null;$('lp').value='';$('lc').value='';$('lm').textContent='';$('lock').hidden=true;start();
+    }).catch(function(){$('lm').textContent='Could not encrypt your records. Try again.';});};}
+function start(){load();applyTheme();save();show('chat');}
+function showLock(s){var o=null;try{o=JSON.parse(s);}catch(e){}
+  $('lock').hidden=false;$('lcW').hidden=true;$('lh').textContent='Ledger is locked';$('lb').textContent='Unlock';$('lm').textContent=o?'':'Stored data looks damaged.';
+  $('lf').onsubmit=function(e){e.preventDefault();var p=$('lp').value;if(!p||!o)return;if(!canCrypto()){$('lm').textContent='Encryption is not available in this browser view.';return;}
+    $('lm').textContent='Unlocking...';
+    deriveKey(p,unb64(o.salt),o.iter||250000).then(function(k){return decJSON(k,o).then(function(txt){var d=JSON.parse(txt);ckey=k;csalt=unb64(o.salt);state=migrate(d);try{localStorage.removeItem(KEY);}catch(x){}$('lp').value='';$('lm').textContent='';$('lock').hidden=true;start();});}).catch(function(){$('lm').textContent='Wrong passphrase, or the data is damaged. Try again.';});};
+  $('lock').addEventListener('keydown',function(e){if(e.key!=='Tab')return;var f=$('lock').querySelectorAll('input,button');if(!f.length)return;var first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}});
+  setTimeout(function(){$('lp').focus();},50);}
+function isKnownAsset(symbol){var s=String(symbol).toLowerCase();return AG.concat(LG).some(function(g){var m=s.match(g[0]);return !!m&&m[0]===s;});}
+function computeHoldings(){
+  var result={};
+  var trades=state.stocks.trades.slice().sort(function(a,b){return a.date.localeCompare(b.date)||a.id.localeCompare(b.id);});
+  trades.forEach(function(t){
+    var sym=t.symbol;if(!result[sym])result[sym]={symbol:sym,qty:0,costBasis:0,avgPrice:0};
+    var h=result[sym];
+    if(t.side==='buy'){h.costBasis+=t.qty*t.price+(t.fees||0);h.qty+=t.qty;}
+    else{var sq=Math.min(t.qty,h.qty);h.costBasis-=sq*h.avgPrice;h.qty-=sq;}
+    h.avgPrice=h.qty>0?h.costBasis/h.qty:0;
+  });
+  for(var sym in result){
+    var q=state.stocks.quotes[sym]||{};
+    result[sym].name=q.name||sym;result[sym].lastPrice=q.lastPrice||result[sym].avgPrice;
+    result[sym].lastPriceDate=q.lastPriceDate||'';result[sym].sector=q.sector||'Other';
+    result[sym].value=result[sym].qty*result[sym].lastPrice;
+    result[sym].unrealizedPL=result[sym].value-result[sym].costBasis;
+    result[sym].unrealizedPct=result[sym].costBasis>0?(result[sym].unrealizedPL/result[sym].costBasis*100):0;
+  }
+  return result;
+}
+function realizedPL(){
+  var running={},realized=0;
+  var trades=state.stocks.trades.slice().sort(function(a,b){return a.date.localeCompare(b.date)||a.id.localeCompare(b.id);});
+  trades.forEach(function(t){
+    if(!running[t.symbol])running[t.symbol]={qty:0,avgPrice:0};
+    var r=running[t.symbol];
+    if(t.side==='buy'){var nq=r.qty+t.qty;var nt=r.qty*r.avgPrice+t.qty*t.price+(t.fees||0);r.avgPrice=nq>0?nt/nq:0;r.qty=nq;}
+    else{var sq=Math.min(t.qty,r.qty);realized+=sq*t.price-sq*r.avgPrice-(t.fees||0);r.qty-=sq;if(r.qty===0)r.avgPrice=0;}
+  });
+  return realized;
+}
+function stockValue(){var h=computeHoldings(),t=0;for(var s in h)t+=h[s].value;return t;}
+function stockCost(){var h=computeHoldings(),t=0;for(var s in h)t+=h[s].costBasis;return t;}
+function stockSyms(){var h=computeHoldings();return Object.keys(h).filter(function(s){return h[s].qty>0;});}
+function totals(){
+  var A=0,L=0,ac={},lc={};
+  state.items.forEach(function(i){if(i.kind==='asset'){A+=i.val;ac[i.cat]=(ac[i.cat]||0)+i.val;}else if(i.kind==='liab'){L+=i.val;lc[i.cat]=(lc[i.cat]||0)+i.val;}});
+  var sv=stockValue();if(sv>0){A+=sv;ac['Stocks']=(ac['Stocks']||0)+sv;}
+  return {A:A,L:L,ac:ac,lc:lc};
+}
+function monthlyIncome(){var s=state.items.filter(function(i){return i.kind==='income';}).reduce(function(a,i){return a+i.val;},0);return s||state.inc||0;}
+function monthlyExpense(){var s=state.items.filter(function(i){return i.kind==='expense';}).reduce(function(a,i){return a+i.val;},0);return s||state.exp||0;}
+function monthTotals(m){var inc=0,exp=0;state.tx.forEach(function(t){if(t.d.slice(0,7)!==m)return;if(t.dir==='in')inc+=t.amt;else exp+=t.amt;});return {in:inc,out:exp,net:inc-exp};}
+function catSpent(m,cat){var s=0;state.tx.forEach(function(t){if(t.dir==='out'&&t.cat===cat&&t.d.slice(0,7)===m)s+=t.amt;});return s;}
+function allTimeFlow(){var inc=0,exp=0;state.tx.forEach(function(t){if(t.dir==='in')inc+=t.amt;else exp+=t.amt;});return {in:inc,out:exp,retained:inc-exp};}
+function pruneSnaps(){var ks=Object.keys(state.snaps).sort();if(ks.length>1000)ks.slice(0,ks.length-1000).forEach(function(k){delete state.snaps[k];});}
+function commit(){var T=totals();if(state.items.length||stockValue()>0)state.snaps[today]={a:Math.round(T.A),l:Math.round(T.L)};pruneSnaps();save();header();}
+function payoff(it){if(!it.emi||it.emi<=0||it.val<=0)return null;var r=(it.rate||0)/1200,P=it.val,n;
+  if(r===0)return {m:Math.ceil(P/it.emi),int:0};if(it.emi<=P*r)return {m:Infinity,int:Infinity};
+  n=-Math.log(1-r*P/it.emi)/Math.log(1+r);return {m:Math.ceil(n),int:Math.round(it.emi*n-P)};}
+function dur(m){var y=Math.floor(m/12),r=m%12;return (y?y+' yr ':'')+(r||!y?r+' mo':'');}
+
+// ---------- RISK ASSESSMENT (NEW) ----------
+function riskColor(score){return score<30?'var(--pos)':score<60?'#c47d0e':'var(--neg)';}
+function riskBadgeStyle(score){
+  if(score<30)return 'background:rgba(31,157,99,.15);color:var(--pos);';
+  if(score<60)return 'background:rgba(224,154,26,.18);color:#c47d0e;';
+  return 'background:rgba(216,69,59,.15);color:var(--neg);';
+}
+function riskLabel(score){return score<30?'Low':score<60?'Moderate':'High';}
+
+function assessRisk(){
+  var T=totals(),nw=T.A-T.L;
+  var h=computeHoldings(),syms=stockSyms(),stockVal=stockValue();
+  var cash=0,liqAssets=0;
+  var maxSingle=0,maxSingleName='';
+  state.items.forEach(function(i){
+    if(i.kind!=='asset')return;
+    if(LIQUID_CATS[i.cat])liqAssets+=i.val;
+    if(i.cat==='Cash & bank')cash+=i.val;
+    if(i.val>maxSingle){maxSingle=i.val;maxSingleName=i.name;}
+  });
+  syms.forEach(function(s){
+    var v=h[s].value;
+    if(v>maxSingle){maxSingle=v;maxSingleName=s;}
+  });
+  var totalLiquid=liqAssets+stockVal;
+  var illiquid=Math.max(0,T.A-totalLiquid);
+
+  var catSet={};
+  state.items.forEach(function(i){if(i.kind==='asset'&&i.val>0)catSet[i.cat]=1;});
+  if(stockVal>0)catSet['Stocks']=1;
+  var catCount=Object.keys(catSet).length;
+
+  var emiT=0,highCostDebt=false;
+  state.items.forEach(function(i){
+    if(i.kind==='liab'){
+      emiT+=(i.emi||0);
+      if((i.rate||0)>=15&&i.val>0)highCostDebt=true;
+    }
+  });
+  var mInc=monthlyIncome(),mExp=monthlyExpense();
+  var debtAssetsRatio=T.A>0?T.L/T.A:0;
+  var emiIncomeRatio=mInc>0?emiT/mInc:0;
+
+  var lent=0;
+  state.items.forEach(function(i){if(i.kind==='asset'&&i.cat==='Lent to others')lent+=i.val;});
+
+  var expBase=mExp>0?mExp:(mInc>0?mInc*0.7:0);
+  var emMonths=expBase>0?cash/expBase:null;
+
+  var scores={};
+
+  // Liquidity
+  var liqScore=0;
+  if(T.A>0)liqScore=Math.min(100,(illiquid/T.A)*100);
+  scores.liquidity={score:liqScore,weight:20,label:'Liquidity',
+    detail:T.A>0?pct(illiquid/T.A)+' of assets are illiquid (property, vehicle, retirement, lent)':'No assets yet'};
+
+  // Concentration
+  var concScore=0;
+  if(T.A>0&&maxSingle>0){
+    var maxPct=maxSingle/T.A;
+    if(maxPct<=0.15)concScore=0;
+    else if(maxPct<=0.25)concScore=30;
+    else if(maxPct<=0.40)concScore=60;
+    else if(maxPct<=0.60)concScore=85;
+    else concScore=100;
+    if(maxSingleName==='Cash & bank')concScore=Math.min(concScore,50);
+  }
+  scores.concentration={score:concScore,weight:15,label:'Concentration',
+    detail:maxSingle>0?maxSingleName+' is '+pct(maxSingle/Math.max(1,T.A))+' of assets':'No holdings yet'};
+
+  // Leverage
+  var levScore=0;
+  if(T.A>0){
+    if(debtAssetsRatio<=0.20)levScore=0;
+    else if(debtAssetsRatio<=0.40)levScore=30;
+    else if(debtAssetsRatio<=0.60)levScore=60;
+    else if(debtAssetsRatio<=0.80)levScore=85;
+    else levScore=100;
+  }
+  var emiScore=0;
+  if(mInc>0){
+    if(emiIncomeRatio<=0.15)emiScore=0;
+    else if(emiIncomeRatio<=0.30)emiScore=30;
+    else if(emiIncomeRatio<=0.40)emiScore=60;
+    else emiScore=90;
+  }
+  var combinedLev=Math.max(levScore,emiScore);
+  if(highCostDebt)combinedLev=Math.min(100,combinedLev+10);
+  var levDetail=[];
+  if(T.L>0)levDetail.push('Debt is '+pct(debtAssetsRatio)+' of assets');
+  else levDetail.push('No debt');
+  if(mInc>0&&emiT>0)levDetail.push('EMIs are '+pct(emiIncomeRatio)+' of income');
+  if(highCostDebt)levDetail.push('High-cost loan (≥15%) present');
+  scores.leverage={score:combinedLev,weight:20,label:'Leverage',detail:levDetail.join(' • ')};
+
+  // Diversification
+  var divScore=0;
+  if(catCount===0)divScore=0;
+  else if(catCount===1)divScore=90;
+  else if(catCount===2)divScore=70;
+  else if(catCount===3)divScore=45;
+  else if(catCount===4)divScore=25;
+  else divScore=10;
+  if(stockVal>0&&T.A>0){
+    var sectors={};
+    syms.forEach(function(s){var sec=h[s].sector||'Other';sectors[sec]=(sectors[sec]||0)+h[s].value;});
+    if(Object.keys(sectors).length===1&&stockVal/T.A>0.15)divScore=Math.min(100,divScore+20);
+  }
+  scores.diversification={score:divScore,weight:15,label:'Diversification',
+    detail:catCount+' asset categor'+(catCount===1?'y':'ies')+' in use'};
+
+  // Credit
+  var credScore=0;
+  if(T.A>0&&lent>0){
+    var lentPct=lent/T.A;
+    if(lentPct<0.05)credScore=0;
+    else if(lentPct<0.15)credScore=30;
+    else if(lentPct<0.25)credScore=60;
+    else credScore=90;
+  }
+  scores.credit={score:credScore,weight:10,label:'Credit',
+    detail:lent>0?pct(lent/T.A)+' of assets lent to people':'No money lent'};
+
+  // Emergency fund
+  var emScore=0;
+  if(emMonths===null)emScore=40;
+  else if(emMonths>=12)emScore=0;
+  else if(emMonths>=6)emScore=15;
+  else if(emMonths>=3)emScore=45;
+  else if(emMonths>=1)emScore=75;
+  else emScore=100;
+  scores.emergency={score:emScore,weight:10,label:'Emergency fund',
+    detail:emMonths!==null?emMonths.toFixed(1)+' months of expenses in cash':'Add expenses to assess'};
+
+  // Market risk
+  var volScore=0;
+  if(T.A>0){
+    var stockPct=stockVal/T.A;
+    if(stockPct<=0.05)volScore=20;
+    else if(stockPct<=0.15)volScore=5;
+    else if(stockPct<=0.30)volScore=25;
+    else if(stockPct<=0.50)volScore=55;
+    else volScore=85;
+  }
+  scores.volatility={score:volScore,weight:10,label:'Market risk',
+    detail:stockVal>0?pct(stockVal/Math.max(1,T.A))+' of assets in stocks':'No stock exposure'};
+
+  var tw=0,ws=0;
+  for(var k in scores){tw+=scores[k].weight;ws+=scores[k].score*scores[k].weight;}
+  var overall=tw>0?Math.round(ws/tw):0;
+
+  return {overall:overall,scores:scores,T:T,nw:nw};
+}
+
+function buildRiskCard(T,nw){
+  var card=el('div','card');
+  card.append(el('h2','','Risk assessment'));
+  if(T.A<=0){
+    card.append(el('p','empty','Add some assets to see a risk assessment.'));
+    return card;
+  }
+  var R=assessRisk();
+
+  var top=el('div','');
+  top.style.display='flex';top.style.alignItems='center';top.style.gap='10px';top.style.marginBottom='8px';
+  top.style.flexWrap='wrap';
+  var big=el('span','',String(R.overall));
+  big.style.fontSize='42px';big.style.fontWeight='800';big.style.color=riskColor(R.overall);big.style.lineHeight='1';
+  var of100=el('span','',' / 100');of100.style.color='var(--muted)';of100.style.fontSize='14px';
+  var badge=el('span','rk-badge',riskLabel(R.overall)+' risk');
+  badge.style.cssText=riskBadgeStyle(R.overall);
+  top.append(big,of100,badge);
+  card.append(top);
+  card.append(el('p','nt','Lower score = safer. Combines liquidity, concentration, leverage, diversification, credit, emergency fund and market risk.'));
+
+  Object.keys(R.scores).forEach(function(k){
+    var s=R.scores[k];
+    var row=el('div','rk-row');
+    var tp=el('div','rk-top');
+    tp.append(el('b','',s.label));
+    var num=el('span','rk-num',String(Math.round(s.score)));
+    num.style.color=riskColor(s.score);
+    tp.append(num);
+    row.append(tp);
+    var bar=el('div','bar');
+    var fill=el('i','');
+    fill.style.width=Math.max(2,Math.min(100,s.score))+'%';
+    fill.style.background=riskColor(s.score);
+    bar.append(fill);
+    row.append(bar);
+    if(s.detail)row.append(el('div','nt',s.detail));
+    card.append(row);
+  });
+
+  // Summary warnings based on sub-scores
+  var warns=[];
+  var objs=R.scores;
+  if(objs.leverage.score>=60)warns.push('Leverage is high. Debt or EMIs are a big load relative to assets or income.');
+  if(objs.concentration.score>=60)warns.push('Concentration risk. One holding dominates your assets.');
+  if(objs.liquidity.score>=60)warns.push('Most of your wealth is illiquid. It may be hard to access quickly in an emergency.');
+  if(objs.emergency.score>=60)warns.push('Emergency fund is thin. Aim for 3–6 months of expenses in cash.');
+  if(objs.diversification.score>=60)warns.push('Your portfolio is concentrated in a few categories.');
+  if(warns.length){
+    var ul=el('ul','ins');ul.style.marginTop='10px';
+    warns.forEach(function(w){ul.append(el('li','',w));});
+    card.append(ul);
+  }
+  return card;
+}
+
+// ---------- header ----------
+function header(){
+  var T=totals(),nw=T.A-T.L,tt=T.A+T.L,ks=Object.keys(state.snaps).sort(),sh=short(nw),sub=sh?'≈ '+sh:'';
+  $('nw').textContent=money(nw);$('nw').className='big'+(nw<0?' neg':'');
+  if(ks.length>1){var f=state.snaps[ks[0]],d=nw-(f.a-f.l);sub+=(sub?' • ':'')+(d>=0?'Up ':'Down ')+money(Math.abs(d))+' since '+lab(ks[0]);}
+  if(saveFail)sub+=(sub?' • ':'')+'⚠ Not saved — storage full';
+  $('nws').textContent=sub;
+  $('ta').textContent=money(T.A);$('tl').textContent=money(T.L);
+  $('sa').style.width=(tt?T.A/tt*100:50)+'%';$('sl').style.width=(tt?T.L/tt*100:50)+'%';
+  var g=$('gl'),gb=$('gb');
+  if(state.goal>0){
+    var prog=Math.min(1,Math.max(0,nw)/state.goal);
+    g.hidden=false;gb.hidden=false;
+    var txt='Target '+money(state.goal)+' • '+pct(prog)+' reached';
+    if(inflRate()>0){var nom=inflateYears(state.goal,state.goalYears||10);txt+='\nIn '+(state.goalYears||10)+' yrs: '+money(nom)+' at '+state.infl+'% inflation';}
+    g.textContent=txt;
+    $('gbi').style.width=(prog*100)+'%';
+  } else {g.hidden=true;gb.hidden=true;}
+  var hr=new Date().getHours(),gr=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening',n=(state.name||'').trim();
+  $('hello').textContent=n?gr+', '+n:gr+'. Tap to add your name';
+}
+
+// ---------- chat commands ----------
+var NUMRE=/([+-]?)\s*(\d[\d,]*\.?\d*)\s*(crores?|cr|lakhs?|lacs?|lac|l|k|million|mn|m)?(?![a-z])/i;
+function toNum(n,u){var v=parseFloat(String(n).replace(/,/g,''));if(isNaN(v))return 0;var mu={k:1e3,l:1e5,lac:1e5,lacs:1e5,lakh:1e5,lakhs:1e5,cr:1e7,crore:1e7,crores:1e7,m:1e6,mn:1e6,million:1e6};return v*(mu[(u||'').toLowerCase()]||1);}
+function title(s){return s.replace(/\b[a-z]/g,function(c){return c.toUpperCase();});}
+var AG=[[/lent|loaned|loan(?:ed)?\s+to|money\s+to/,'Lent to others'],[/fd|fixed deposit|saving|bank|cash|wallet|account|recurring|\brd\b/,'Cash & bank'],[/stock|share|mutual|\bmf\b|sip|etf|equity|bond|crypto|bitcoin/,'Investments'],[/gold|silver|jewel/,'Gold & jewellery'],[/house|flat|land|plot|property|apartment|villa|real estate/,'Property'],[/\bcar\b|bike|scooter|vehicle/,'Vehicle'],[/\bpf\b|ppf|epf|nps|pension|retire|gratuity/,'Retirement']];
+var LG=[[/borrowed|borrow\s+from|lent\s+me/,'Borrowed from others'],[/home|house|mortgage|housing/,'Home loan'],[/\bcar\b|vehicle|bike/,'Vehicle loan'],[/education|student/,'Education loan'],[/card|credit/,'Credit card'],[/personal/,'Personal loan']];
+var IG=[[/salary|wage|paycheck/,'Salary'],[/business|client|freelance|consult/,'Business'],[/rent/,'Rent received'],[/interest|dividend|return/,'Interest & dividends'],[/gift/,'Gifts']];
+var EG=[[/rent|house|home|mortgage|maintenance/,'Housing'],[/food|grocery|groceries|eat|restaurant|dining|meal/,'Food'],[/fuel|petrol|diesel|cab|taxi|bus|train|metro|transport/,'Transport'],[/electric|water|gas|internet|phone|mobile|broadband|utility|bill/,'Utilities'],[/doctor|medicine|hospital|health|medical|pharmacy/,'Health'],[/school|college|tuition|course|book/,'Education'],[/movie|shopping|clothes|entertainment|travel|holiday/,'Lifestyle'],[/insurance|premium/,'Insurance'],[/tax|gst/,'Taxes']];
+var STOP=/\b(paid|pay|repaid|repay|cleared|prepaid|sold|withdrew|withdraw|withdrawn|spent|gave|reduce|reduced|less|add|added|deposit|deposited|invested|invest|bought|received|earned|got|saved|borrowed|borrow|took|increase|increased|more|charged|lent|lend|loaned|returned|settled|back|to|from|in|on|of|my|the|a|an|is|set|at|into|for|rs|inr|usd|now|new|owe|owes|with|about|around|roughly|total|balance|value|current|has|have|and|emi|rate|interest|income|expense|budget|for|shares?|of|buy|bought|sell|sold)\b/g;
+function guess(tbl,s,def){for(var i=0;i<tbl.length;i++)if(tbl[i][0].test(s))return tbl[i][1];return def;}
+function normWords(s){return String(s).toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim().split(' ').filter(Boolean);}
+function tokMatch(a,b){if(a===b)return true;if(a.length<3||b.length<3)return false;return a.indexOf(b)===0||b.indexOf(a)===0;}
+function findItem(name,preferLiab){
+  var q=normWords(name);if(!q.length)return null;var best=null,bs=-1;
+  state.items.forEach(function(it){
+    if(it.kind!=='asset'&&it.kind!=='liab')return;
+    var iw=normWords(it.name);if(!iw.length)return;
+    var qhit=0,ihit=0;
+    q.forEach(function(x){if(iw.some(function(w){return tokMatch(x,w);}))qhit++;});
+    iw.forEach(function(w){if(q.some(function(x){return tokMatch(x,w);}))ihit++;});
+    if(!qhit&&ihit!==iw.length)return;
+    if(qhit/q.length<0.5&&ihit!==iw.length)return;
+    var score=(qhit/q.length)*2+(ihit/iw.length);
+    if(preferLiab&&it.kind==='liab')score+=0.75;
+    if(score>bs){bs=score;best=it;}
+  });
+  return best;
+}
+function findPersonItem(name,kind){
+  var q=normWords(name);if(!q.length)return null;var best=null,bs=-1;
+  state.items.forEach(function(it){
+    if(it.kind!==kind)return;
+    var pool=normWords(it.name+' '+(it.cp||''));var hits=0;
+    q.forEach(function(x){if(pool.some(function(w){return tokMatch(x,w);}))hits++;});
+    if(!hits)return;
+    var score=hits/q.length;if(it.cat===(kind==='asset'?PCAT_A:PCAT_L))score+=0.5;
+    if(score>bs){bs=score;best=it;}
+  });
+  return best;
+}
+function parsePerson(t,lr){
+  var m;function P(s){return s.replace(/[^a-zA-Z0-9 ]/g,'').replace(/\s+/g,' ').trim();}
+  var AMT='(?:rs\\.?|inr|usd|₹|\\$)?\\s*(\\d[\\d,]*\\.?\\d*)\\s*(crores?|cr|lakhs?|lacs?|lac|l|k|million|mn|m)?';
+  var PER='([a-z][a-z0-9 ]{0,30}?)';
+  var LB='(?=\\s+(?:at|emi|rate|now|new)\\b|\\s*$)';
+  var LEND='(?:lent|lend|loaned|loan|advanced|advance)';
+  var BORR='(?:borrowed|borrow)';
+  var REP_D='(?:repaid|returned|paid\\s+(?:me\\s+)?back|paid\\s+me|settled)';
+  var REP_T='(?:repaid|paid\\s+(?:me\\s+)?back|returned|settled)';
+  m=t.match(new RegExp('\\b'+LEND+'\\s+'+AMT+'\\s+to\\s+'+PER+LB));if(m)return {kind:'asset',dir:1,val:toNum(m[1],m[2]),person:P(m[3])};
+  m=t.match(new RegExp('\\b'+LEND+'\\s+(?:to\\s+)?'+PER+'\\s+'+AMT+'(?=\\s|$)'));if(m)return {kind:'asset',dir:1,val:toNum(m[2],m[3]),person:P(m[1])};
+  m=t.match(new RegExp('\\b'+PER+'\\s+'+BORR+'\\s+'+AMT+'\\s+from\\s+(?:me|us)(?=\\s|$)'));if(m)return {kind:'asset',dir:1,val:toNum(m[2],m[3]),person:P(m[1])};
+  m=t.match(new RegExp('\\b'+BORR+'\\s+'+AMT+'\\s+from\\s+'+PER+LB));if(m)return {kind:'liab',dir:1,val:toNum(m[1],m[2]),person:P(m[3])};
+  m=t.match(new RegExp('\\b'+BORR+'\\s+from\\s+'+PER+'\\s+'+AMT+'(?=\\s|$)'));if(m)return {kind:'liab',dir:1,val:toNum(m[2],m[3]),person:P(m[1])};
+  m=t.match(new RegExp('\\b'+PER+'\\s+(?:lent|loaned)\\s+(?:me|us)\\s+'+AMT+'(?=\\s|$)'));if(m)return {kind:'liab',dir:1,val:toNum(m[2],m[3]),person:P(m[1])};
+  m=t.match(new RegExp('\\b'+PER+'\\s+'+REP_D+'\\s+(?:me\\s+)?'+AMT+'(?=\\s|$)'));
+  if(m&&!/^(i|we|me|my)$/i.test(m[1].trim()))return {kind:'asset',dir:-1,val:toNum(m[2],m[3]),person:P(m[1])};
+  m=t.match(new RegExp('\\b'+REP_T+'\\s+'+AMT+'\\s+(?:to|toward|towards)\\s+'+PER+LB));if(m)return {kind:'liab',dir:-1,val:toNum(m[1],m[2]),person:P(m[3])};
+  m=t.match(new RegExp('\\b'+REP_T+'\\s+'+PER+'\\s+'+AMT+'(?=\\s|$)'));if(m)return {kind:'liab',dir:-1,val:toNum(m[2],m[3]),person:P(m[1])};
+  return null;
+}
+function ensureCash(){var c=state.items.filter(function(i){return i.kind==='asset'&&i.cat==='Cash & bank';})[0];if(!c){c={id:uid(),kind:'asset',name:'Cash & bank',cat:'Cash & bank',val:0,rate:0,emi:0};state.items.push(c);}return c;}
+function addTx(dir,amt,desc,cat){state.tx.push({id:uid(),d:today,dir:dir,amt:amt,desc:desc||'',cat:cat});if(state.tx.length>5000)state.tx=state.tx.slice(-5000);}
+function applyPerson(pp,rate,emi){
+  var cat=pp.kind==='asset'?PCAT_A:PCAT_L;var it=findPersonItem(pp.person,pp.kind);
+  if(!it){
+    if(pp.dir<0)return 'I could not find a '+(pp.kind==='asset'?'loan to ':'borrowing from ')+title(pp.person)+'. Add it first, like “'+(pp.kind==='asset'?'lent ':'borrowed ')+money(pp.val)+' '+(pp.kind==='asset'?'to ':'from ')+pp.person.toLowerCase()+'”.';
+    it={id:uid(),kind:pp.kind,name:title(pp.person),cat:cat,val:pp.val,rate:rate||0,emi:emi||0,since:today};state.items.push(it);commit();
+    return 'Added '+(pp.kind==='asset'?'money lent to ':'money borrowed from ')+it.name+': '+money(pp.val)+'.'+(rate?' At '+rate+'%.':'')+(emi?' EMI '+money(emi)+'.':'');
+  }
+  if(pp.dir>0){it.val+=pp.val;if(rate!==null)it.rate=rate;if(emi!==null)it.emi=emi;commit();return 'Added '+money(pp.val)+' to '+it.name+'. Now '+money(it.val)+'.';}
+  var nv=Math.max(0,it.val-pp.val),paid=it.val-nv;it.val=nv;commit();
+  return pp.kind==='asset'?it.name+' repaid '+money(paid)+'. '+money(nv)+' still owed to you.':'You repaid '+it.name+' '+money(paid)+'. '+money(nv)+' left.';
+}
+function applyIncomeTx(amt,desc){
+  var cash=ensureCash();cash.val+=amt;
+  var cat=guess(IG,' '+desc+' ','Other income');
+  addTx('in',amt,desc||cat,cat);commit();
+  return 'Received '+money(amt)+(desc?' from '+title(desc):'')+' ('+cat+'). Cash now '+money(cash.val)+'.';
+}
+function applyExpenseTx(amt,desc,lr){
+  var target=findItem(desc,true);var cat;
+  if(target&&target.kind==='liab'){target.val+=amt;cat=guess(EG,lr,'Other expense');addTx('out',amt,desc||target.name,cat);commit();return budgetAfter('Charged '+money(amt)+' to '+target.name+'. Now '+money(target.val)+'.',cat);}
+  var cash=ensureCash();cash.val-=amt;
+  cat=guess(EG,' '+desc+' '+lr,'Other expense');
+  addTx('out',amt,desc||cat,cat);commit();
+  return budgetAfter('Spent '+money(amt)+(desc?' on '+title(desc):'')+' ('+cat+'). Cash now '+money(cash.val)+'.',cat);
+}
+function budgetAfter(msg,cat){var b=(state.budgets||{})[cat];if(!b||b<=0)return msg;var spent=catSpent(todayMonth(),cat);if(spent>b)return msg+' ⚠ '+cat+' is over budget: '+money(spent)+' of '+money(b)+'.';return msg;}
+function applyBudgetItem(k,amt,name){
+  var def=k==='income'?'Other income':'Other expense';
+  var cat=guess(k==='income'?IG:EG,' '+name+' ',def);
+  var it=state.items.filter(function(i){return i.kind===k&&i.name.toLowerCase()===name.toLowerCase();})[0];
+  if(it){it.val=amt;it.cat=cat;commit();return 'Updated '+it.name+' to '+money(amt)+' a month.';}
+  it={id:uid(),kind:k,name:name?title(name):cat,cat:cat,val:amt,rate:0,emi:0};state.items.push(it);commit();
+  return 'Added '+k+' “'+it.name+'” ('+cat+'): '+money(amt)+' a month.';
+}
+function applyCatBudget(amt,catname){var cat=guess(EG,' '+catname+' ','Other expense');if(!state.budgets)state.budgets={};state.budgets[cat]=amt;commit();return 'Budget for '+cat+' set to '+money(amt)+' a month.';}
+function stockBuy(symbol,qty,price,fees){
+  symbol=String(symbol).toUpperCase();
+  if(!symbol||qty<=0||price<=0)return 'Invalid stock purchase.';
+  if(!state.stocks.quotes[symbol])state.stocks.quotes[symbol]={name:symbol,lastPrice:price,lastPriceDate:today,sector:'Other'};
+  else if(!state.stocks.quotes[symbol].lastPrice){state.stocks.quotes[symbol].lastPrice=price;state.stocks.quotes[symbol].lastPriceDate=today;}
+  state.stocks.trades.push({id:uid(),date:today,symbol:symbol,side:'buy',qty:qty,price:price,fees:fees||0});
+  commit();
+  var h=computeHoldings()[symbol];
+  return 'Bought '+qty+' '+symbol+' @ '+money(price)+(fees?' + fee '+money(fees):'')+'.\nPosition: '+h.qty+' shares, avg '+money(h.avgPrice)+', value '+money(h.value)+'.';
+}
+function stockSell(symbol,qty,price,fees){
+  symbol=String(symbol).toUpperCase();
+  var h=computeHoldings()[symbol];if(!h||h.qty<=0)return 'You do not hold any '+symbol+'.';
+  if(qty==='all')qty=h.qty;if(qty==='half')qty=Math.max(1,Math.floor(h.qty/2));
+  if(qty>h.qty)return 'You only hold '+h.qty+' '+symbol+' shares.';
+  if(qty<=0||price<=0)return 'Invalid sale quantity or price.';
+  state.stocks.trades.push({id:uid(),date:today,symbol:symbol,side:'sell',qty:qty,price:price,fees:fees||0});
+  commit();
+  var nh=computeHoldings()[symbol];var gain=(price-h.avgPrice)*qty-(fees||0);
+  return 'Sold '+qty+' '+symbol+' @ '+money(price)+(fees?' − fee '+money(fees):'')+'.\n'+(gain>=0?'Gain ':'Loss ')+money(Math.abs(gain))+' • '+nh.qty+' left.';
+}
+function stockUpdatePrice(symbol,price){
+  symbol=String(symbol).toUpperCase();
+  if(!state.stocks.quotes[symbol])return 'No holding for '+symbol+'. Buy it first.';
+  state.stocks.quotes[symbol].lastPrice=price;state.stocks.quotes[symbol].lastPriceDate=today;commit();
+  var h=computeHoldings()[symbol];
+  return symbol+' price updated to '+money(price)+'. Position: '+money(h.value)+' ('+(h.unrealizedPL>=0?'+':'−')+money(Math.abs(h.unrealizedPL))+', '+h.unrealizedPct.toFixed(1)+'%).';
+}
+function stockSummary(){
+  var h=computeHoldings(),syms=stockSyms();
+  if(!syms.length)return 'No stock holdings yet. Try "buy 10 tcs at 3800".';
+  var tv=stockValue(),tc=stockCost(),rpl=realizedPL();
+  var lines=['Portfolio: '+money(tv)+' (cost '+money(tc)+', unrealized '+(tv-tc>=0?'+':'−')+money(Math.abs(tv-tc))+', realized '+(rpl>=0?'+':'−')+money(Math.abs(rpl))+')'];
+  syms.sort(function(a,b){return h[b].value-h[a].value;}).forEach(function(s){var x=h[s];lines.push('• '+s+' '+x.qty+' @ avg '+money(x.avgPrice)+' → '+money(x.lastPrice)+' = '+money(x.value)+' ('+(x.unrealizedPL>=0?'+':'−')+money(Math.abs(x.unrealizedPL))+')');});
+  return lines.join('\n');
+}
+function deleteTrade(id){state.stocks.trades=state.stocks.trades.filter(function(t){return t.id!==id;});commit();drawPortfolio();}
+function runCmd(raw){
+  var r0=String(raw).trim();
+  if(/^\/?(help|commands|\?)$/i.test(r0))return HELP;
+  var lr=' '+r0.toLowerCase()+' ',t=lr,rate=null,emi=null,m;
+  if(/\b(portfolio|holdings)\b/.test(t)&&!/\b(buy|bought|sell|sold)\b/.test(t))return stockSummary();
+  m=t.match(/\b([a-z][a-z0-9&\-\.]{0,9})\s+(?:price|now|trading\s+at|is\s+at|at)\s+([\d,]*\.?\d*)/);
+  if(m&&state.stocks.quotes[m[1].toUpperCase()]){var np=parseFloat(m[2].replace(/,/g,''));if(np>0)return stockUpdatePrice(m[1],np);}
+  m=t.match(/\b(?:buy|bought)\s+(\d[\d,]*\.?\d*)\s+(shares?\s+(?:of\s+)?)?([a-z][a-z0-9&\-\.]{0,9})\s+(?:at|@|for)\s+([\d,]*\.?\d*)\s*(crores?|cr|lakhs?|lacs?|lac|l|k|million|mn|m)?(?:\s+fee\s+([\d,]*\.?\d*))?/);
+  if(m){var sbQ=toNum(m[1],null),sbExplicit=!!m[2],sbSym=m[3],sbP=toNum(m[4],m[5]),sbFee=m[6]?toNum(m[6],null):0;if(sbExplicit||!isKnownAsset(sbSym))return stockBuy(sbSym,sbQ,sbP,sbFee);}
+  m=t.match(/\b(?:sell|sold)\s+(\d[\d,]*\.?\d*|all|half)\s+(shares?\s+(?:of\s+)?)?([a-z][a-z0-9&\-\.]{0,9})\s+(?:at|@|for)\s+([\d,]*\.?\d*)\s*(crores?|cr|lakhs?|lacs?|lac|l|k|million|mn|m)?(?:\s+fee\s+([\d,]*\.?\d*))?/);
+  if(m){var ssQr=m[1].toLowerCase(),ssExplicit=!!m[2],ssSym=m[3],ssP=toNum(m[4],m[5]),ssFee=m[6]?toNum(m[6],null):0;if(ssExplicit||!isKnownAsset(ssSym)){var ssQ=ssQr==='all'?'all':ssQr==='half'?'half':toNum(m[1],null);return stockSell(ssSym,ssQ,ssP,ssFee);}}
+  m=t.match(/(\d+\.?\d*)\s*%/);if(m){rate=parseFloat(m[1]);t=t.replace(m[0],' ');}
+  m=t.match(/emi\s*(?:of|is|:)?\s*(\d[\d,]*\.?\d*)\s*(crores?|cr|lakhs?|lacs?|lac|l|k|million|mn|m)?(?![a-z])/);if(m){emi=toNum(m[1],m[2]);t=t.replace(m[0],' ');}
+  var pp=parsePerson(t,lr);if(pp)return applyPerson(pp,rate,emi);
+  m=t.match(/\b(?:received|got|earned)\s+([\d,]+\.?\d*)\s*(crores?|cr|lakhs?|lacs?|lac|l|k|million|mn|m)?(?![a-z])/);
+  if(m){var a1=toNum(m[1],m[2]);var d1=t.replace(m[0],' ').replace(STOP,' ').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();return applyIncomeTx(a1,d1);}
+  m=t.match(/\b(?:spent|paid\s+for)\s+([\d,]+\.?\d*)\s*(crores?|cr|lakhs?|lacs?|lac|l|k|million|mn|m)?(?![a-z])/);
+  if(m){var a2=toNum(m[1],m[2]);var d2=t.replace(m[0],' ').replace(STOP,' ').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();return applyExpenseTx(a2,d2,lr);}
+  m=t.match(/\bincome\s+([\d,]+\.?\d*)\s*(crores?|cr|lakhs?|lacs?|lac|l|k|million|mn|m)?(?![a-z])\s*(.*)/);
+  if(m){var a3=toNum(m[1],m[2]);var n3=m[3].replace(STOP,' ').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();return applyBudgetItem('income',a3,n3);}
+  m=t.match(/\bexpense\s+([\d,]+\.?\d*)\s*(crores?|cr|lakhs?|lacs?|lac|l|k|million|mn|m)?(?![a-z])\s*(.*)/);
+  if(m){var a4=toNum(m[1],m[2]);var n4=m[3].replace(STOP,' ').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();return applyBudgetItem('expense',a4,n4);}
+  m=t.match(/\bbudget\s+([\d,]+\.?\d*)\s*(crores?|cr|lakhs?|lacs?|lac|l|k|million|mn|m)?(?![a-z])\s*(.*)/);
+  if(m){var a5=toNum(m[1],m[2]);var c5=m[3].replace(STOP,' ').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();return applyCatBudget(a5,c5);}
+  var um=t.match(/\b(\d[\d,]*\.?\d*)\s+([a-z][a-z0-9&\-\.]{0,9})\s+(?:at|@)\s+([\d,]*\.?\d*)\s*(crores?|cr|lakhs?|lacs?|lac|l|k|million|mn|m)?/);
+  if(um&&isKnownAsset(um[2])){var uq=toNum(um[1],null),up=toNum(um[3],um[4]);t=t.replace(um[0],' '+(uq*up)+' '+um[2]+' ');}
+  var am=t.match(NUMRE),val=null,dir=0;
+  if(am){val=toNum(am[2],am[3]);dir=am[1]==='+'?1:am[1]==='-'?-1:0;t=t.replace(am[0],' ');}
+  var isPay=/\b(paid|pay|repaid|repay|cleared|prepaid|sold|withdrew|withdraw|withdrawn|spent|gave|reduce|reduced|less)\b/.test(t);
+  var isAdd=/\b(add|added|deposit|deposited|invested|invest|bought|received|earned|got|saved|borrowed|borrow|took|increase|increased|more|charged|lent|lend|loaned|advanced)\b/.test(t);
+  if(!dir){if(isPay)dir=-1;else if(isAdd)dir=1;}
+  var name=t.replace(STOP,' ').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+  var it=findItem(name,isPay);
+  if(!it){
+    if(val===null||val<=0)return name?'I could not find “'+title(name)+'”. Add it with an amount, like “'+name+' 50000”.':'Which asset or loan? Try “savings 250000”, “spent 500 food” or “buy 10 tcs at 3800”.';
+    if(dir<0)return 'I could not find “'+title(name)+'” to reduce. Add it first, like “'+name+' '+val+'”.';
+    var isL=/\b(loan|emi|card|debt|owe|owes|borrow|borrowed|took|mortgage|credit|due|payable|overdraft)\b/.test(lr),k=isL?'liab':'asset',cat=isL?guess(LG,lr,'Other debt'):guess(AG,lr,'Other');
+    it={id:uid(),kind:k,name:name?title(name):cat,cat:cat,val:val,rate:rate||0,emi:emi||0};state.items.push(it);commit();
+    return 'Added new '+(isL?'liability':'asset')+' “'+it.name+'” ('+cat+'): '+money(val)+'.'+(rate?' Rate '+rate+'%.':'')+(emi?' EMI '+money(emi)+'.':'');
+  }
+  var old=it.val,nv=old,msg=[];
+  if(val!==null){var d=dir;if(it.kind==='liab'&&/\b(spent|charged)\b/.test(lr))d=1;nv=d?Math.max(0,old+d*val):val;it.val=nv;
+    if(!d)msg.push('Set '+it.name+' to '+money(nv)+'.');
+    else if(it.kind==='liab'&&d<0){var cash=state.items.filter(function(i){return i.kind==='asset'&&i.cat==='Cash & bank';})[0];if(cash)cash.val=Math.max(0,cash.val-val);msg.push('Paid '+money(val)+' on '+it.name+'. '+money(nv)+' left to pay.');}
+    else msg.push((d>0?'Added ':'Removed ')+money(val)+(d>0?' to ':' from ')+it.name+'. Now '+money(nv)+'.');}
+  if(rate!==null){it.rate=rate;msg.push('Rate set to '+rate+'%.');}
+  if(emi!==null){it.emi=emi;msg.push('EMI set to '+money(emi)+'.');}
+  if(!msg.length)return 'I need an amount, like “'+it.name.toLowerCase()+' 50000”.';
+  commit();return msg.join(' ');
+}
+
+// ---------- AI ----------
+function aiEnabled(){return !!(state.aiOn&&state.aiKey);}
+async function aiFetch(prompt,jsonMode){
+  if(!aiEnabled())return null;
+  var url='https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent';
+  var body={contents:[{parts:[{text:prompt}]}],generationConfig:jsonMode?{responseMimeType:'application/json'}:{}};
+  var ctrl=new AbortController(),timer=setTimeout(function(){ctrl.abort();},15000);
+  try{var r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':state.aiKey},body:JSON.stringify(body),signal:ctrl.signal});clearTimeout(timer);if(!r.ok)return null;var j=await r.json();var txt=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts&&j.candidates[0].content.parts[0]&&j.candidates[0].content.parts[0].text;return txt||null;}catch(e){clearTimeout(timer);return null;}
+}
+async function aiParse(input){
+  var prompt='Extract a structured command from this personal-finance message. The user typed: "'+input+'"\n\n'+
+  'Return ONLY a single JSON object (no markdown, no explanation) matching EXACTLY ONE of these shapes:\n'+
+  '{"action":"set","kind":"asset|liab","name":"<item>","val":<number>,"cat":"<category>","rate":<number optional>,"emi":<number optional>}\n'+
+  '{"action":"add","kind":"asset|liab","name":"<item>","val":<number>}\n'+
+  '{"action":"reduce","kind":"asset|liab","name":"<item>","val":<number>}\n'+
+  '{"action":"income_tx","val":<number>,"desc":"<source>","cat":"<category>"}\n'+
+  '{"action":"expense_tx","val":<number>,"desc":"<what for>","cat":"<category>"}\n'+
+  '{"action":"lend","person":"<name>","val":<number>}\n'+
+  '{"action":"borrow","person":"<name>","val":<number>}\n'+
+  '{"action":"repay_in","person":"<name>","val":<number>}\n'+
+  '{"action":"repay_out","person":"<name>","val":<number>}\n'+
+  '{"action":"buy_stock","symbol":"<TICKER>","qty":<number>,"price":<number>,"fees":<number optional>}\n'+
+  '{"action":"sell_stock","symbol":"<TICKER>","qty":<number>,"price":<number>,"fees":<number optional>}\n'+
+  '{"action":"update_price","symbol":"<TICKER>","price":<number>}\n'+
+  '{"action":"unknown"}\n\n'+
+  'Categories:\nasset: '+ACATS.join(', ')+'\nliab: '+LCATS.join(', ')+'\nincome: '+ICATS.join(', ')+'\nexpense: '+ECATS.join(', ')+'\n\n'+
+  'Notes:\n- Amounts: k=1000, lakh=100000, cr=10000000. Rs/₹ = rupees.\n- Use SYMBOL (usually 2-10 letters, uppercase) for stock tickers.\n- "bought 10 TCS at 3800" => buy_stock, symbol=TCS, qty=10, price=3800.\n- Use {"action":"unknown"} if unclear.';
+  var txt=await aiFetch(prompt,true);if(!txt)return null;
+  try{return JSON.parse(txt);}catch(e){return null;}
+}
+function runAIAction(a){
+  if(!a||!a.action)return null;
+  switch(a.action){
+    case 'set': case 'add': case 'reduce': {
+      if(!a.name||!a.kind||typeof a.val!=='number')return null;
+      var want=String(a.name).toLowerCase();
+      var it=state.items.find(function(i){return i.kind===a.kind&&i.name.toLowerCase()===want;});
+      if(!it)it=state.items.find(function(i){return i.kind===a.kind&&(i.name.toLowerCase().indexOf(want)>=0||want.indexOf(i.name.toLowerCase())>=0);});
+      if(!it){if(a.action==='reduce')return null;it={id:uid(),kind:a.kind,name:title(a.name),cat:a.cat||'Other',val:a.val,rate:a.rate||0,emi:a.emi||0};state.items.push(it);commit();return 'Added new '+(a.kind==='asset'?'asset':'liability')+' "'+it.name+'" ('+it.cat+'): '+money(a.val)+'.';}
+      var old=it.val;if(a.action==='set')it.val=a.val;else if(a.action==='add')it.val+=a.val;else it.val=Math.max(0,it.val-a.val);
+      if(a.rate!=null)it.rate=a.rate;if(a.emi!=null)it.emi=a.emi;if(a.cat)it.cat=a.cat;
+      commit();
+      if(a.action==='reduce'&&old>it.val)return 'Paid '+money(old-it.val)+' on '+it.name+'. '+money(it.val)+' left.';
+      return 'Updated '+it.name+' to '+money(it.val)+'.';
+    }
+    case 'income_tx': if(typeof a.val!=='number')return null; return applyIncomeTx(a.val,a.desc||'');
+    case 'expense_tx': if(typeof a.val!=='number')return null; return applyExpenseTx(a.val,a.desc||'',' '+(a.desc||'')+' ');
+    case 'lend': if(!a.person||typeof a.val!=='number')return null; return applyPerson({kind:'asset',dir:1,val:a.val,person:a.person},null,null);
+    case 'borrow': if(!a.person||typeof a.val!=='number')return null; return applyPerson({kind:'liab',dir:1,val:a.val,person:a.person},null,null);
+    case 'repay_in': if(!a.person||typeof a.val!=='number')return null; return applyPerson({kind:'asset',dir:-1,val:a.val,person:a.person},null,null);
+    case 'repay_out': if(!a.person||typeof a.val!=='number')return null; return applyPerson({kind:'liab',dir:-1,val:a.val,person:a.person},null,null);
+    case 'buy_stock': if(!a.symbol||typeof a.qty!=='number'||typeof a.price!=='number')return null; return stockBuy(a.symbol,a.qty,a.price,a.fees||0);
+    case 'sell_stock': if(!a.symbol||typeof a.qty!=='number'||typeof a.price!=='number')return null; return stockSell(a.symbol,a.qty,a.price,a.fees||0);
+    case 'update_price': if(!a.symbol||typeof a.price!=='number')return null; return stockUpdatePrice(a.symbol,a.price);
+  }
+  return null;
+}
+function looksUnknown(msg){return /^I could not find/.test(msg)||/^Which asset or loan/.test(msg);}
+async function processInput(t){var rx=runCmd(t);if(!looksUnknown(rx))return rx;if(!aiEnabled())return rx;var ai=await aiParse(t);if(ai&&ai.action&&ai.action!=='unknown'){var aiResult=runAIAction(ai);if(aiResult)return '✨ '+aiResult;}return rx;}
+function buildSummary(){
+  var T=totals(),mt=monthTotals(todayMonth());
+  var topCats=Object.keys(T.ac).sort(function(a,z){return T.ac[z]-T.ac[a];}).slice(0,4).map(function(k){return {cat:k,value:Math.round(T.ac[k])};});
+  var debts=state.items.filter(function(i){return i.kind==='liab'&&i.val>0;}).map(function(i){return {name:i.name,value:Math.round(i.val),ratePct:i.rate||0,emi:Math.round(i.emi||0),cat:i.cat};});
+  var budgets=Object.keys(state.budgets||{}).filter(function(k){return state.budgets[k]>0;}).map(function(k){return {cat:k,budget:state.budgets[k],spent:Math.round(catSpent(todayMonth(),k))};});
+  var lent=state.items.filter(function(i){return i.kind==='asset'&&i.cat===PCAT_A;}).reduce(function(s,i){return s+i.val;},0);
+  var borrowed=state.items.filter(function(i){return i.kind==='liab'&&i.cat===PCAT_L;}).reduce(function(s,i){return s+i.val;},0);
+  var holdings=computeHoldings(),syms=stockSyms(),stockSummary=[];
+  syms.forEach(function(s){stockSummary.push({symbol:s,qty:holdings[s].qty,value:Math.round(holdings[s].value),unrealized:Math.round(holdings[s].unrealizedPL),pct:Math.round(holdings[s].unrealizedPct*10)/10});});
+  var R=assessRisk();
+  return {currency:state.cur,inflationPct:state.infl||0,riskScore:R.overall,
+    netWorth:Math.round(T.A-T.L),assets:Math.round(T.A),liabilities:Math.round(T.L),
+    topAssetCats:topCats,debts:debts,month:todayMonth(),
+    monthIncome:Math.round(mt.in),monthExpense:Math.round(mt.out),monthNet:Math.round(mt.net),
+    budgets:budgets,monthlyBudgetIncome:Math.round(monthlyIncome()),monthlyBudgetExpense:Math.round(monthlyExpense()),
+    lentOut:Math.round(lent),borrowedIn:Math.round(borrowed),
+    stockPortfolioValue:Math.round(stockValue()),stockPortfolioCost:Math.round(stockCost()),
+    stockRealizedPL:Math.round(realizedPL()),stocks:stockSummary,goal:state.goal,goalYears:state.goalYears};
+}
+async function getAIInsights(){
+  var s=buildSummary();
+  var prompt='You are a concise personal finance advisor. Read the JSON summary below and write exactly 4 short bullet points, one per line, plain text, no markdown, each 12-18 words. Focus on:\n'+
+  '1. One risk visible in the data\n2. One opportunity to improve\n3. One budget or spending observation (only if budgets or expenses exist)\n4. One debt, lending or investment observation (only if debts, money with people or stocks exist)\n\n'+
+  'Be specific to the numbers. No generic advice. Currency: '+(s.currency==='INR'?'₹ Indian rupees':'user currency')+'. Use lakh/crore for large INR amounts. If inflationPct is set, mention real values where relevant. riskScore is 0-100 (higher = riskier).\n\n'+
+  'Data: '+JSON.stringify(s);
+  var txt=await aiFetch(prompt,false);if(!txt)return null;
+  return txt.split('\n').map(function(l){return l.replace(/^[-•*\d\.\)\s]+/,'').trim();}).filter(Boolean).slice(0,5);
+}
+async function testAI(){
+  if(!state.aiKey)return false;
+  var url='https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent';
+  var ctrl=new AbortController(),timer=setTimeout(function(){ctrl.abort();},10000);
+  try{var r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':state.aiKey},body:JSON.stringify({contents:[{parts:[{text:'Reply OK'}]}]}),signal:ctrl.signal});clearTimeout(timer);return r.ok;}catch(e){clearTimeout(timer);return false;}
+}
+
+// ---------- chat render ----------
+function renderChat(){
+  var c=$('chat');c.innerHTML='';
+  if(!state.log.length)c.append(el('div','m bot','Hi! Track assets, debts, cash flow and stocks in plain words:\n• savings 250000\n• home loan 30 lakh at 8.5% emi 25000\n• spent 500 food\n• received 60000 salary\n• buy 10 tcs at 3800\n• portfolio\nType /help for the full list.'));
+  state.log.forEach(function(x){c.append(el('div','m me',x.u),el('div','m bot',x.b));});
+  c.scrollTop=c.scrollHeight;
+}
+function chipsRender(){
+  var c=$('chips');c.innerHTML='';var list=[];
+  if(!state.items.length&&!stockSyms().length)list=['savings 250000','spent 500 food','buy 10 tcs at 3800'];
+  else{var ln=state.items.filter(function(i){return i.kind==='liab'&&i.cat!==PCAT_L;})[0];var as=state.items.filter(function(i){return i.kind==='asset'&&i.cat!==PCAT_A&&i.cat!=='Cash & bank';})[0];if(as)list.push(as.name.toLowerCase()+' +10000');if(ln)list.push('paid 5000 '+ln.name.toLowerCase());if(stockSyms().length)list.push('portfolio');list.push('/help');}
+  list.slice(0,4).forEach(function(s){var b=el('button','',s);b.type='button';b.onclick=function(){$('msg').value=s;$('msg').focus();};c.append(b);});
+}
+$('comp').addEventListener('submit',async function(e){
+  e.preventDefault();var t=$('msg').value.trim();if(!t)return;$('msg').value='';
+  var btn=this.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='…';$('msg').disabled=true;
+  var r;try{r=await processInput(t);}catch(err){r='Something went wrong. Please try again.';}
+  btn.disabled=false;btn.textContent='Add';$('msg').disabled=false;$('msg').focus();
+  state.log.push({u:t,b:r});if(state.log.length>100)state.log=state.log.slice(-100);save();renderChat();
+});
+
+// ---------- lists + editor ----------
+function fillCats(k){var s=$('ec');s.innerHTML='';var cats=k==='asset'?ACATS:k==='liab'?LCATS:k==='income'?ICATS:ECATS;cats.forEach(function(c){s.append(el('option','',c));});}
+function updEdCats(){var c=$('ec').value;$('esW').hidden=!(c===PCAT_A||c===PCAT_L);var isI=kind==='income',isE=kind==='expense';$('erW').hidden=isI||isE;$('eeW').hidden=kind!=='liab';}
+$('ec').addEventListener('change',updEdCats);
+function openEd(k,id){editId=id||null;kind=k;var it=id?state.items.filter(function(i){return i.id===id;})[0]:null;
+  var isA=k==='asset',isL=k==='liab',isI=k==='income',isE=k==='expense';
+  var cats=isA?ACATS:isL?LCATS:isI?ICATS:ECATS;
+  fillCats(k);var sel=$('ec');if(it&&it.cat&&cats.indexOf(it.cat)<0)sel.append(el('option','',it.cat));
+  var host=(isA||isL)?$('lBody'):$('fBody');host.prepend($('edBox'));
+  $('edBox').hidden=false;$('edT').textContent=(it?'Edit ':'Add ')+(isA?'asset':isL?'liability':isI?'income':'expense');
+  $('en').value=it?it.name:'';sel.value=it&&it.cat?it.cat:cats[0];$('ev').value=it?it.val:'';$('es').value=it&&it.since?it.since:'';$('er').value=it&&it.rate?it.rate:'';$('ee').value=it&&it.emi?it.emi:'';
+  $('evL').textContent=isA?'Current value':isL?'Amount owed':'Monthly amount';
+  $('erL').textContent=isA?'Expected yearly return % (nominal)':'Interest rate % per year';
+  $('edD').hidden=!it;updEdCats();
+  $('edBox').scrollIntoView({block:'start'});$('en').focus();}
+function park(id){var n=$(id);n.hidden=true;$('chips').before(n);}
+function closeEd(){$('edBox').hidden=true;editId=null;}
+$('edX').onclick=closeEd;
+$('edD').onclick=function(){if(!editId)return;if(this.dataset.arm!==editId){this.dataset.arm=editId;this.textContent='Tap again to delete';return;}
+  state.items=state.items.filter(function(i){return i.id!==editId;});this.dataset.arm='';this.textContent='Delete';closeEd();commit();if(kind==='asset'||kind==='liab')drawList();else drawFlows();};
+$('edF').addEventListener('submit',function(e){e.preventDefault();var nm=$('en').value.trim(),v=parseFloat($('ev').value);if(!nm||isNaN(v)||v<0)return;
+  var cat=$('ec').value||'Other',isP=(cat===PCAT_A||cat===PCAT_L),isL=kind==='liab',isA=kind==='asset';
+  var o={name:nm,cat:cat,val:v,rate:(isA||isL)?(parseFloat($('er').value)||0):0,emi:isL?(parseFloat($('ee').value)||0):0,since:isP?($('es').value||''):''};
+  if(editId){var it=state.items.filter(function(i){return i.id===editId;})[0];if(it)for(var k in o)it[k]=o[k];}
+  else{o.id=uid();o.kind=kind;state.items.push(o);}
+  closeEd();commit();if(kind==='asset'||kind==='liab')drawList();else drawFlows();});
+$('lAdd').onclick=function(){openEd(kind,null);};
+function drawList(){var isA=kind==='asset',T=totals(),box=$('lBody'),cats=isA?ACATS:LCATS;
+  park('edBox');
+  box.innerHTML='';
+  $('lT').textContent=(isA?'Total assets ':'Total liabilities ')+money(isA?T.A:T.L);$('lAdd').textContent=isA?'＋ Add asset':'＋ Add liability';
+  if(isA&&stockValue()>0){var sv=stockValue(),sc=stockCost(),upl=sv-sc;
+    var cS=el('div','card');cS.append(el('h2','','Stocks • '+money(sv)));
+    var r=el('div','it'),l=el('div','');
+    l.append(el('b','','View portfolio'));l.append(el('small','',(upl>=0?'+':'−')+money(Math.abs(upl))+' unrealized • tap to open'));
+    r.append(l,el('span','v',money(sv)));r.onclick=function(){show('portfolio');};cS.append(r);box.append(cS);}
+  cats.forEach(function(cat){var its=state.items.filter(function(i){return i.kind===kind&&i.cat===cat;});if(!its.length)return;
+    var s=0;its.forEach(function(i){s+=i.val;});var c=el('div','card');c.append(el('h2','',cat+' • '+money(s)));
+    its.forEach(function(i){var r=el('div','it'),l=el('div',''),sub=[];l.append(el('b','',i.name));
+      if(i.rate){var rr=isA?'return':'interest';if(inflRate()>0){var rl=realOf(i.rate);sub.push(i.rate+'% nominal ('+rl.toFixed(1)+'% real) '+rr);}else{sub.push(i.rate+'% '+rr);}}
+      if(!isA&&i.emi){sub.push('EMI '+money(i.emi));var p=payoff(i);if(p&&p.m===Infinity)sub.push('⚠ EMI below monthly interest');}
+      if(i.since)sub.push('since '+lab(i.since));
+      l.append(el('small','',sub.join(' • ')||'Tap to edit'));
+      r.append(l,el('span','v',money(i.val)));r.onclick=function(){openEd(kind,i.id);};c.append(r);});box.append(c);});
+  if(!state.items.some(function(i){return i.kind===kind;})&&!(isA&&stockValue()>0))box.append(el('p','empty','Nothing here yet. Tap Add, or type it in the Home chat.'));}
+
+// ---------- flows ----------
+function nativeApp(){var c=window.Capacitor;return c&&c.isNativePlatform&&c.isNativePlatform()?c.Plugins:null;}
+function saveFile(name,text,mime){var p=nativeApp();
+  if(p)return p.Filesystem.writeFile({path:name,data:text,directory:'CACHE',encoding:'utf8'}).then(function(f){return p.Share.share({title:name,files:[f.uri]});});
+  var u=URL.createObjectURL(new Blob([text],{type:mime})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},2000);return Promise.resolve();}
+function csvExport(){
+  var rows=[['date','type','amount','category','description']];
+  state.tx.forEach(function(t){rows.push([t.d,t.dir==='in'?'income':'expense',t.amt,t.cat,t.desc||'']);});
+  var csv=rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(',');}).join('\r\n');
+  saveFile('ledger-transactions-'+today+'.csv',csv,'text/csv;charset=utf-8').catch(function(){});
+}
+function drawFlows(){
+  var box=$('fBody');
+  park('edBox');
+  box.innerHTML='';
+  var nav=el('div','card');var mnb=el('div','mnbar');
+  var pb=el('button','','‹ '+monthName(prevMonth(viewMonth)).split(' ')[0]);pb.type='button';
+  pb.onclick=function(){viewMonth=prevMonth(viewMonth);drawFlows();};
+  var nb=el('button','',monthName(nextMonth(viewMonth)).split(' ')[0]+' ›');nb.type='button';
+  nb.onclick=function(){viewMonth=nextMonth(viewMonth);drawFlows();};
+  var lbl=el('b','',monthName(viewMonth));mnb.append(pb,lbl,nb);nav.append(mnb);
+  if(viewMonth!==todayMonth()){var tb=el('button','','Jump to this month');tb.type='button';tb.onclick=function(){viewMonth=todayMonth();drawFlows();};tb.style.width='100%';nav.append(tb);}
+  box.append(nav);
+  var mt=monthTotals(viewMonth);
+  var c0=el('div','card');c0.append(el('h2','',monthName(viewMonth)));
+  var s0=el('div','sum');
+  [[money(mt.in),'income'],[money(mt.out),'expenses'],[money(mt.net),'net']].forEach(function(x){var d=el('div','');d.append(el('b','',x[0]),x[1]);s0.append(d);});
+  c0.append(s0);if(mt.in>0)c0.append(el('p','nt','Savings rate: '+pct(mt.net/mt.in)+' of income kept.'));
+  box.append(c0);
+  var budgets=state.budgets||{},bks=Object.keys(budgets).filter(function(k){return budgets[k]>0;});
+  if(bks.length){var cb=el('div','card');cb.append(el('h2','','Budgets'));
+    bks.sort().forEach(function(cat){var b=budgets[cat],spent=catSpent(viewMonth,cat),used=b>0?spent/b:0;
+      var r=el('div','fl'),l=el('span','');l.append(el('b','',cat));l.append(el('div','nt',money(spent)+' of '+money(b)+' • '+pct(used)));r.append(l);
+      if(used>1){var ov=el('span','neg','Over by '+money(spent-b));r.append(ov);}
+      cb.append(r);var bar=el('div','bar'),fill=el('i','');fill.style.width=Math.min(100,used*100)+'%';if(used>1)fill.style.background='var(--neg)';bar.append(fill);cb.append(bar);});
+    cb.append(el('p','nt','Set a budget with "budget 5000 food".'));box.append(cb);}
+  var inc=state.items.filter(function(i){return i.kind==='income';});var ti=inc.reduce(function(s,i){return s+i.val;},0);
+  var ci=el('div','card');ci.append(el('h2','','Income • '+money(ti)+' a month'));
+  if(!inc.length)ci.append(el('p','empty','No income sources yet. Tap Add, or type "income 60000 salary".'));
+  else inc.forEach(function(i){var r=el('div','it'),l=el('div','');l.append(el('b','',i.name),el('small','',i.cat));r.append(l,el('span','v',money(i.val)));r.onclick=function(){openEd('income',i.id);};ci.append(r);});
+  var bi=el('button','primary','＋ Add income');bi.onclick=function(){openEd('income',null);};ci.append(bi);box.append(ci);
+  var exp=state.items.filter(function(i){return i.kind==='expense';});var te=exp.reduce(function(s,i){return s+i.val;},0);
+  var ce=el('div','card');ce.append(el('h2','','Expense budget items • '+money(te)+' a month'));
+  if(!exp.length)ce.append(el('p','empty','No expense categories yet. Tap Add, or type "expense 15000 rent".'));
+  else exp.forEach(function(i){var r=el('div','it'),l=el('div','');l.append(el('b','',i.name),el('small','',i.cat));r.append(l,el('span','v',money(i.val)));r.onclick=function(){openEd('expense',i.id);};ce.append(r);});
+  var be=el('button','primary','＋ Add expense');be.onclick=function(){openEd('expense',null);};ce.append(be);box.append(ce);
+  var txs=state.tx.filter(function(t){return t.d.slice(0,7)===viewMonth;}).slice().reverse();
+  var ct=el('div','card');ct.append(el('h2','','Transactions • '+monthName(viewMonth)));
+  if(!txs.length)ct.append(el('p','empty','None this month. Type "spent 500 food" or "received 60000 salary" on Home.'));
+  else txs.slice(0,60).forEach(function(t){var r=el('div','fl'),l=el('span','');l.append(el('b','',t.desc||t.cat));l.append(el('div','nt',lab(t.d)+' • '+t.cat));var v=el('span','',(t.dir==='in'?'+':'−')+money(t.amt));v.className=t.dir==='in'?'pos':'neg';r.append(l,v);ct.append(r);});
+  if(state.tx.length){var ex=el('button','','Export CSV (not encrypted)');ex.style.width='100%';ex.onclick=csvExport;ct.append(ex);ct.append(el('p','nt',state.tx.length+' transactions total.'));}
+  box.append(ct);
+}
+
+// ---------- portfolio ----------
+function drawPortfolio(){
+  var box=$('pfBody');
+  park('stBox');
+  box.innerHTML='';
+  var holdings=computeHoldings();var syms=stockSyms();
+  var tv=stockValue(),tc=stockCost(),upl=tv-tc,rpl=realizedPL();
+  var c0=el('div','card');c0.append(el('h2','','Portfolio'));
+  var s0=el('div','sum');
+  [[money(tv),'value'],[money(tc),'cost'],[(upl>=0?'+':'−')+money(Math.abs(upl)),'unrealized']].forEach(function(x){var d=el('div','');d.append(el('b','',x[0]),x[1]);s0.append(d);});
+  c0.append(s0);
+  c0.append(el('p','nt','Realized P&L: '+(rpl>=0?'+':'−')+money(Math.abs(rpl))+(tc>0?' • Total return '+(upl>=0?'+':'−')+money(Math.abs(upl))+' ('+(upl/tc*100).toFixed(1)+'%)':'')));
+  box.append(c0);
+  var br=el('div','inl');br.style.marginBottom='12px';
+  var ab=el('button','primary','＋ Buy');ab.style.marginTop='0';ab.onclick=function(){openStockEd(null,'buy');};
+  var sb=el('button','','Sell');sb.onclick=function(){if(!syms.length){$('stErr').textContent='No holdings to sell.';return;}openStockEd(syms[0],'sell');};
+  br.append(ab,sb);box.append(br);
+  if(syms.length){var ch=el('div','card');ch.append(el('h2','','Holdings'));
+    syms.sort(function(a,b){return holdings[b].value-holdings[a].value;}).forEach(function(sym){var h=holdings[sym];
+      var r=el('div','it');var l=el('div','');
+      l.append(el('b','',sym+' • '+h.name));
+      l.append(el('small','',h.qty+' @ '+money(h.avgPrice)+' avg → '+money(h.lastPrice)+(h.lastPriceDate?' ('+lab(h.lastPriceDate)+')':'')));
+      var vr=el('div','');vr.style.textAlign='right';
+      vr.append(el('b','',money(h.value)));
+      var pl=el('small','',(h.unrealizedPL>=0?'+':'−')+money(Math.abs(h.unrealizedPL))+' ('+h.unrealizedPct.toFixed(1)+'%)');
+      pl.className=h.unrealizedPL>=0?'pos':'neg';vr.append(pl);
+      r.append(l,vr);r.onclick=function(){openStockEd(sym,'edit');};ch.append(r);});
+    box.append(ch);
+  } else {var ce=el('div','card');ce.append(el('p','empty','No stock holdings yet. Tap Buy, or type "buy 10 tcs at 3800" on the Home tab.'));box.append(ce);}
+  if(state.stocks.trades.length){var ct=el('div','card');ct.append(el('h2','','Trade history'));
+    var trades=state.stocks.trades.slice().sort(function(a,b){return b.date.localeCompare(a.date)||b.id.localeCompare(a.id);});
+    trades.slice(0,60).forEach(function(t){var r=el('div','fl');r.style.cursor='pointer';var l=el('span','');
+      l.append(el('b','',(t.side==='buy'?'Buy':'Sell')+' '+t.qty+' '+t.symbol));
+      l.append(el('div','nt',lab(t.date)+' @ '+money(t.price)+(t.fees?' + fee '+money(t.fees):'')));
+      var amt=t.qty*t.price+(t.side==='buy'?(t.fees||0):-(t.fees||0));
+      var v=el('span','',(t.side==='buy'?'−':'+')+money(Math.abs(amt)));
+      v.className=t.side==='buy'?'neg':'pos';
+      r.append(l,v);
+      r.onclick=function(){if(r.dataset.arm==='1'){deleteTrade(t.id);return;}r.dataset.arm='1';l.querySelector('.nt').textContent+=' • tap again to delete';setTimeout(function(){r.dataset.arm='';},3000);};
+      ct.append(r);});
+    if(state.stocks.trades.length>60)ct.append(el('p','nt','Showing 60 most recent of '+state.stocks.trades.length+' trades.'));
+    box.append(ct);}
+}
+function openStockEd(sym,mode){
+  stockEditMode=mode;$('stErr').textContent='';
+  $('pfBody').prepend($('stBox'));$('stBox').hidden=false;$('stBox').scrollIntoView({block:'start'});
+  if(mode==='edit'&&sym){stockEditSym=sym;var q=state.stocks.quotes[sym]||{};
+    $('stT').textContent='Edit '+sym;$('stSym').value=sym;$('stSym').disabled=true;
+    $('stName').value=q.name||'';$('stSec').value=q.sector||'Other';
+    $('stTradeW').hidden=true;$('stPriceW').hidden=false;$('stLastPr').value=q.lastPrice||'';
+    setTimeout(function(){$('stLastPr').focus();$('stLastPr').select();},50);
+  } else if(mode==='sell'&&sym){stockEditSym=sym;$('stT').textContent='Sell '+sym;
+    $('stSym').value=sym;$('stSym').disabled=true;$('stName').value='';$('stSec').value='';
+    $('stSide').value='sell';$('stQty').value='';$('stPr').value='';$('stFee').value='';$('stDate').value=today;
+    $('stTradeW').hidden=false;$('stPriceW').hidden=true;$('stSide').disabled=true;
+    setTimeout(function(){$('stQty').focus();},50);
+  } else {stockEditSym='';$('stT').textContent='Buy stock';
+    $('stSym').value='';$('stSym').disabled=false;$('stName').value='';$('stSec').value='';
+    $('stSide').value='buy';$('stSide').disabled=false;$('stQty').value='';$('stPr').value='';$('stFee').value='';$('stDate').value=today;
+    $('stTradeW').hidden=false;$('stPriceW').hidden=true;
+    setTimeout(function(){$('stSym').focus();},50);}
+}
+$('stX').onclick=function(){$('stBox').hidden=true;stockEditMode='';stockEditSym='';$('stSym').disabled=false;$('stSide').disabled=false;};
+$('stF').addEventListener('submit',function(e){
+  e.preventDefault();$('stErr').textContent='';
+  if(stockEditMode==='edit'){var sym=stockEditSym;if(!sym)return;
+    var price=parseFloat($('stLastPr').value);if(isNaN(price)||price<0){$('stErr').textContent='Enter a valid current price.';return;}
+    var q=state.stocks.quotes[sym]||{};q.lastPrice=price;q.lastPriceDate=today;
+    if($('stName').value.trim())q.name=$('stName').value.trim();
+    if($('stSec').value.trim())q.sector=$('stSec').value.trim();
+    state.stocks.quotes[sym]=q;commit();$('stBox').hidden=true;stockEditMode='';stockEditSym='';drawPortfolio();return;}
+  var sym=($('stSym').value||'').trim().toUpperCase();var side=$('stSide').value||'buy';
+  var qty=parseFloat($('stQty').value);var price=parseFloat($('stPr').value);
+  var fees=parseFloat($('stFee').value)||0;var date=$('stDate').value||today;
+  if(!sym||isNaN(qty)||qty<=0){$('stErr').textContent='Enter a symbol and a positive quantity.';return;}
+  if(isNaN(price)||price<=0){$('stErr').textContent='Enter a positive price.';return;}
+  if(side==='sell'){var h=computeHoldings()[sym];if(!h||h.qty<qty){$('stErr').textContent='You only hold '+(h?h.qty:0)+' '+sym+' shares.';return;}}
+  if(!state.stocks.quotes[sym]){state.stocks.quotes[sym]={name:$('stName').value.trim()||sym,lastPrice:price,lastPriceDate:date,sector:$('stSec').value.trim()||'Other'};}
+  else{if($('stName').value.trim())state.stocks.quotes[sym].name=$('stName').value.trim();if($('stSec').value.trim())state.stocks.quotes[sym].sector=$('stSec').value.trim();}
+  state.stocks.trades.push({id:uid(),date:date,symbol:sym,side:side,qty:qty,price:price,fees:fees});
+  commit();$('stBox').hidden=true;stockEditMode='';stockEditSym='';$('stSym').disabled=false;$('stSide').disabled=false;drawPortfolio();
+});
+
+// ---------- analyse ----------
+function spark(box,pts){box.innerHTML='';if(pts.length<2)return;
+  var NS='http://www.w3.org/2000/svg',W=300,H=80,vs=pts.map(function(p){return p[1];}),lo=Math.min.apply(null,vs),hi=Math.max.apply(null,vs);if(hi===lo){hi+=1;lo-=1;}
+  var svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('width','100%');svg.setAttribute('role','img');svg.setAttribute('aria-label','Equity trend');
+  function X(i){return 8+i*(W-16)/(pts.length-1);}function Y(v){return H-8-(v-lo)/(hi-lo)*(H-16);}
+  var pl=document.createElementNS(NS,'polyline');pl.setAttribute('points',pts.map(function(p,i){return X(i)+','+Y(p[1]);}).join(' '));pl.setAttribute('fill','none');pl.setAttribute('stroke-width','2.5');pl.style.stroke='var(--accent)';svg.append(pl);
+  pts.forEach(function(p,i){var c=document.createElementNS(NS,'circle');c.setAttribute('cx',X(i));c.setAttribute('cy',Y(p[1]));c.setAttribute('r',3.5);c.style.fill='var(--accent)';svg.append(c);});box.append(svg);}
+function buildInflationCard(T,nw){
+  var card=el('div','card');card.append(el('h2','','Inflation & real value'));
+  var infl=inflRate();
+  if(infl<=0){card.append(el('p','empty','Set your expected inflation rate in Settings to see real returns, real debt costs, and inflation-adjusted goals.'));return card;}
+  var aSum=0,aRate=0;state.items.forEach(function(i){if(i.kind==='asset'&&i.val>0&&i.rate>0){aSum+=i.val;aRate+=i.val*i.rate;}});
+  var nomAsset=aSum>0?aRate/aSum:0,realAsset=realOf(nomAsset);
+  var lSum=0,lRate=0;state.items.forEach(function(i){if(i.kind==='liab'&&i.val>0&&i.rate>0){lSum+=i.val;lRate+=i.val*i.rate;}});
+  var nomDebt=lSum>0?lRate/lSum:0,realDebt=realOf(nomDebt);
+  if(nomAsset||nomDebt){var sm=el('div','sum');
+    if(nomAsset){var d1=el('div','');d1.append(el('b','',nomAsset.toFixed(1)+'%'),'assets (nominal)');sm.append(d1);var d3=el('div','');d3.append(el('b','',realAsset.toFixed(1)+'%'),'assets (real)');sm.append(d3);}
+    if(nomDebt){var d2=el('div','');d2.append(el('b','',nomDebt.toFixed(1)+'%'),'debt (nominal)');sm.append(d2);var d4=el('div','');d4.append(el('b','',realDebt.toFixed(1)+'%'),'debt (real)');sm.append(d4);}
+    card.append(sm);}
+  if(nomAsset)card.append(el('p','nt','Your assets average '+nomAsset.toFixed(1)+'% nominal return. After '+state.infl+'% inflation that is '+realAsset.toFixed(1)+'% real.'));
+  if(nomDebt)card.append(el('p','nt','Your debts cost '+nomDebt.toFixed(1)+'% nominal. Inflation erodes them, so the real burden is '+realDebt.toFixed(1)+'% a year.'));
+  var liq=0;state.items.forEach(function(i){if(i.kind==='asset'&&i.cat==='Cash & bank')liq+=i.val;});
+  if(liq>0){var loss=liq*infl;card.append(el('p','nt','Your '+money(liq)+' in cash loses about '+money(loss)+' of buying power every year at '+state.infl+'% inflation.'));}
+  if(state.goal>0){var nom=inflateYears(state.goal,state.goalYears||10);card.append(el('p','nt','A '+money(state.goal)+' target in today\'s money needs to be '+money(nom)+' in '+(state.goalYears||10)+' years at '+state.infl+'% inflation.'));}
+  var mExp=monthlyExpense();if(mExp>0&&liq>0){var monthsNow=liq/mExp;var monthsFuture=monthsNow/Math.pow(1+infl,10);card.append(el('p','nt','Your cash covers '+monthsNow.toFixed(1)+' months of expenses today. In 10 years at '+state.infl+'% inflation, that same amount covers only '+monthsFuture.toFixed(1)+' months.'));}
+  var ks=Object.keys(state.snaps).sort();
+  if(ks.length>=2){var first=state.snaps[ks[0]];var firstNW=first.a-first.l;var firstReal=inflateFromDate(firstNW,ks[0]);var nominalGain=nw-firstNW;var realGain=nw-firstReal;card.append(el('p','nt','Since '+lab(ks[0])+': nominal change '+((nominalGain>=0?'+':'−')+money(Math.abs(nominalGain)))+', real change '+((realGain>=0?'+':'−')+money(Math.abs(realGain)))+' in today\'s money.'));}
+  return card;
+}
+function drawAnalyse(){
+  var b=$('aBody');b.innerHTML='';var T=totals(),nw=T.A-T.L;
+  function card(t){var c=el('div','card');c.append(el('h2','',t));b.append(c);return c;}
+  if(!state.items.length&&!state.tx.length&&!stockSyms().length){card('Analysis').append(el('p','empty','Add some assets, liabilities, income, expenses or stocks and your analysis will appear here.'));return;}
+  var emiT=0,intM=0,gainY=0,intY=0,liq=0,ratioD=T.A?T.L/T.A:0;
+  state.items.forEach(function(i){if(i.kind==='liab'){emiT+=i.emi||0;intM+=i.val*(i.rate||0)/1200;intY+=i.val*(i.rate||0)/100;}else if(i.kind==='asset'){gainY+=i.val*(i.rate||0)/100;if(i.cat==='Cash & bank')liq+=i.val;}});
+  var c1=card('Summary'),s1=el('div','sum');
+  [[money(nw),'equity'],[T.A?pct(ratioD):'–','debt vs assets'],[money(emiT),'monthly EMIs']].forEach(function(x){var d=el('div','');d.append(el('b','',x[0]),x[1]);s1.append(d);});c1.append(s1);
+  var cb=card('Balance sheet'),sb=el('div','sum');
+  [[money(T.A),'assets'],[money(T.L),'liabilities'],[money(nw),'equity']].forEach(function(x){var d=el('div','');d.append(el('b','',x[0]),x[1]);sb.append(d);});cb.append(sb);
+  cb.append(el('p','nt','Assets − Liabilities = Equity: '+money(T.A)+' − '+money(T.L)+' = '+money(nw)+'.'));
+  var all=allTimeFlow();
+  if(all.in||all.out){var opening=nw-all.retained;
+    cb.append(el('p','nt','Equity = Opening '+money(opening)+' + Retained earnings '+money(all.retained)+'.'));
+    cb.append(el('p','nt','Retained earnings = logged income ('+money(all.in)+') − logged expenses ('+money(all.out)+'). Direct balance edits are not counted.'));}
+  b.append(buildRiskCard(T,nw));
+  b.append(buildInflationCard(T,nw));
+  var mt=monthTotals(todayMonth());
+  var cis=card('Income & expenses • '+monthName(todayMonth())),sis=el('div','sum');
+  [[money(mt.in),'income'],[money(mt.out),'expenses'],[money(mt.net),'net']].forEach(function(x){var d=el('div','');d.append(el('b','',x[0]),x[1]);sis.append(d);});cis.append(sis);
+  if(mt.in>0)cis.append(el('p','nt','Savings rate: '+pct(mt.net/mt.in)+' of income kept this month.'));
+  else cis.append(el('p','nt','Log income with "received 60000 salary" to see your savings rate.'));
+  var mInc=monthlyIncome(),mExp=monthlyExpense();
+  if(mInc||mExp)cis.append(el('p','nt','Budget: '+money(mInc)+' income, '+money(mExp)+' expenses → '+money(mInc-mExp)+' surplus a month.'));
+  var byMonth={};state.tx.forEach(function(t){var m=t.d.slice(0,7);if(!byMonth[m])byMonth[m]={in:0,out:0};if(t.dir==='in')byMonth[m].in+=t.amt;else byMonth[m].out+=t.amt;});
+  var months=Object.keys(byMonth).sort().reverse();
+  if(months.length>1){var cm=card('Month by month');cm.append(el('p','nt','Last '+Math.min(6,months.length)+' months.'));
+    months.slice(0,6).forEach(function(m){var d=byMonth[m],net=d.in-d.out;var r=el('div','fl'),l=el('span','');
+      l.append(el('b','',monthName(m)));l.append(el('div','nt','in '+money(d.in)+' • out '+money(d.out)));r.append(l);
+      var v=el('span','',(net>=0?'+':'−')+money(Math.abs(net)).replace('−',''));v.className=net>=0?'pos':'neg';r.append(v);cm.append(r);});}
+  var syms=stockSyms();
+  if(syms.length){
+    var holdings=computeHoldings(),tv=stockValue(),tc=stockCost(),upl=tv-tc,rpl=realizedPL();
+    var cp=card('Portfolio');var sp=el('div','sum');
+    [[money(tv),'stock value'],[money(tc),'cost'],[(upl>=0?'+':'−')+money(Math.abs(upl)),'unrealized']].forEach(function(x){var d=el('div','');d.append(el('b','',x[0]),x[1]);sp.append(d);});cp.append(sp);
+    cp.append(el('p','nt','Realized P&L: '+(rpl>=0?'+':'−')+money(Math.abs(rpl))+(tc>0?' • Return '+(upl/tc*100).toFixed(1)+'%':'')));
+    var sectors={};syms.forEach(function(s){var sec=holdings[s].sector||'Other';sectors[sec]=(sectors[sec]||0)+holdings[s].value;});
+    var secK=Object.keys(sectors).sort(function(a,b){return sectors[b]-sectors[a];});
+    if(secK.length>1){var st=el('div','stack');secK.forEach(function(k,i){var s=el('i','');s.style.width=(sectors[k]/tv*100)+'%';s.style.background=COL[i%COL.length];st.append(s);});cp.append(st);
+      secK.forEach(function(k,i){var r=el('div','fl'),l=el('span','');var d=el('span','dot');d.style.background=COL[i%COL.length];l.append(d,k);r.append(l,el('span','',money(sectors[k])+' • '+pct(sectors[k]/tv)));cp.append(r);});}
+    syms.sort(function(a,b){return holdings[b].value-holdings[a].value;});
+    if(holdings[syms[0]].value/tv>0.3)cp.append(el('p','nt','⚠ '+syms[0]+' is '+pct(holdings[syms[0]].value/tv)+' of your portfolio. Consider diversifying.'));
+  }
+  if(aiEnabled()){
+    var cai=card('AI insights');
+    cai.append(el('p','nt','Tap to have Gemini write 4 short observations. Sends a summary, not your full records.'));
+    var btn=el('button','primary','Get AI insights');btn.type='button';
+    var body=el('div','');
+    btn.onclick=async function(){btn.disabled=true;btn.textContent='Thinking…';var res=await getAIInsights();btn.disabled=false;btn.textContent='Get AI insights';body.innerHTML='';
+      if(!res||!res.length)body.append(el('p','nt','Could not reach the AI. Check your API key in Settings.'));
+      else{var ul=el('ul','ins');res.forEach(function(line){ul.append(el('li','',line));});body.append(ul);}};
+    cai.append(btn,body);b.append(cai);
+  }
+  var lent=state.items.filter(function(i){return i.kind==='asset'&&i.cat===PCAT_A&&i.val>0;});
+  var borrowed=state.items.filter(function(i){return i.kind==='liab'&&i.cat===PCAT_L&&i.val>0;});
+  var tl=lent.reduce(function(s,i){return s+i.val;},0),tb=borrowed.reduce(function(s,i){return s+i.val;},0);
+  if(lent.length||borrowed.length){var cpp=card('Money with people'),s2=el('div','sum');
+    [[money(tl),'owed to you'],[money(tb),'you owe'],[money(tl-tb),'net']].forEach(function(x){var d=el('div','');d.append(el('b','',x[0]),x[1]);s2.append(d);});cpp.append(s2);
+    lent.sort(function(a,z){return z.val-a.val;}).forEach(function(i){var r=el('div','fl'),l=el('span','');l.append(el('b','',i.name+' owes you '+money(i.val)));if(i.since)l.append(el('div','nt','since '+lab(i.since)));r.append(l);cpp.append(r);});
+    borrowed.sort(function(a,z){return z.val-a.val;}).forEach(function(i){var r=el('div','fl'),l=el('span','');l.append(el('b','','You owe '+i.name+' '+money(i.val)));if(i.since)l.append(el('div','nt','since '+lab(i.since)));r.append(l);cpp.append(r);});}
+  var c2=card('Where your assets are'),cats=Object.keys(T.ac).sort(function(a,z){return T.ac[z]-T.ac[a];});
+  if(!cats.length)c2.append(el('p','empty','No assets yet.'));else{var st2=el('div','stack');cats.forEach(function(k,i){var s=el('i','');s.style.width=(T.ac[k]/T.A*100)+'%';s.style.background=COL[i%COL.length];st2.append(s);});c2.append(st2);
+    cats.forEach(function(k,i){var r=el('div','fl'),l=el('span','');var d=el('span','dot');d.style.background=COL[i%COL.length];l.append(d,k);r.append(l,el('span','',money(T.ac[k])+' • '+pct(T.ac[k]/T.A)));c2.append(r);});}
+  var c3=card('Your debts'),ls=state.items.filter(function(i){return i.kind==='liab';});
+  if(!ls.length)c3.append(el('p','empty','No liabilities recorded.'));
+  ls.forEach(function(i){var r=el('div','fl'),p=payoff(i),sub=[];if(i.rate)sub.push('interest about '+money(i.val*i.rate/1200)+' a month');
+    if(p){if(p.m===Infinity)sub.push('EMI does not cover the interest');else{var dt=new Date();dt.setMonth(dt.getMonth()+p.m);sub.push('cleared in about '+dur(p.m)+' ('+dt.toLocaleDateString(undefined,{month:'short',year:'numeric'})+')');if(p.int)sub.push('total interest about '+money(p.int));}}
+    var l=el('span','');l.append(el('b','',i.name+' '+money(i.val)));l.append(el('div','nt',sub.join(' • ')||'Add a rate and EMI for an estimate'));r.append(l);c3.append(r);});
+  var c4=card('Cash flow check'),sm=el('div','sum');
+  [[money(intM),'interest per month'],[money(gainY),'expected yearly return'],[money(intY),'interest per year']].forEach(function(x){var d=el('div','');d.append(el('b','',x[0]),x[1]);sm.append(d);});c4.append(sm);
+  if(gainY||intY)c4.append(el('p','nt','Assets earn about '+money(gainY)+' a year while debts cost about '+money(intY)+' a year, a net '+(gainY-intY>=0?'gain':'cost')+' of '+money(Math.abs(gainY-intY))+'.'));
+  var ks=Object.keys(state.snaps).sort(),c5=card('Equity trend');
+  if(ks.length<2)c5.append(el('p','empty','Your trend appears after you update on two or more days.'));
+  else{var pts=ks.map(function(k){return [k,state.snaps[k].a-state.snaps[k].l];}),f=pts[0][1],l=pts[pts.length-1][1];var firstDate=pts[0][0];
+    c5.append(el('p','',money(f)+' on '+lab(firstDate)+' to '+money(l)+' on '+lab(pts[pts.length-1][0])+' ('+(l-f>=0?'+':'−')+money(Math.abs(l-f)).replace('−','')+')'));
+    var infl=inflRate();if(infl>0&&firstDate<today){var firstReal=inflateFromDate(f,firstDate);var realGain=l-firstReal;c5.append(el('p','nt','In today\'s money, that starting value is '+money(firstReal)+'. Real change: '+((realGain>=0?'+':'−')+money(Math.abs(realGain)))+'.'));}
+    var sk=el('div','');c5.append(sk);spark(sk,pts);}
+  var ordered=ls.filter(function(i){return i.val>0;}).sort(function(a,z){var ra=a.rate||0,rz=z.rate||0;if(rz!==ra)return rz-ra;return a.val-z.val;});
+  if(ordered.length>1){var co=card('Debt payoff order');co.append(el('p','nt','Highest interest first saves the most.'));
+    ordered.forEach(function(i,n){var r=el('div','fl'),l=el('span','');l.append(el('b','',(n+1)+'. '+i.name),el('div','nt',(i.rate?i.rate+'% a year • ':'')+money(i.val)+(i.emi?' • EMI '+money(i.emi):'')));r.append(l);co.append(r);});}
+  var ins=[],c6=card('What to look at');
+  if(nw<0)ins.push('Your debts are larger than your assets right now. Focus on clearing the highest-interest debt first.');
+  if(T.A&&ratioD>.6)ins.push('Debts are '+pct(ratioD)+' of your assets, which is high.');else if(T.A&&ratioD<.3&&T.L>0)ins.push('Debts are only '+pct(ratioD)+' of your assets, which is a comfortable level.');
+  ls.filter(function(i){return i.val>0&&i.rate>=12;}).sort(function(a,z){return z.rate-a.rate;}).slice(0,2).forEach(function(i){ins.push(i.name+' costs '+i.rate+'% a year. Paying this off first saves the most.');});
+  ls.forEach(function(i){var p=payoff(i);if(p&&p.m===Infinity)ins.push('The EMI on '+i.name+' is below its monthly interest. Raise the EMI.');});
+  if(ls.some(function(i){return i.cat==='Credit card'&&i.val>0;}))ins.push('You carry a credit card balance. Clear it in full each month.');
+  if(mExp>0){var mo2=liq/mExp;ins.push('Your cash covers about '+mo2.toFixed(1)+' months of expenses. '+(mo2<3?'Aim for 3-6 months.':mo2<6?'Aim for 6 months.':'Strong emergency fund.'));}
+  else ins.push('Add an expense budget or set expenses in Settings to check your emergency fund.');
+  if(mInc>0&&emiT>0)ins.push('EMIs take '+pct(emiT/mInc)+' of your income. '+(emiT/mInc>.4?'Above 40% is usually considered heavy.':'That is within a comfortable range.'));
+  if(mt.in>0&&mt.net<0)ins.push('You spent more than you earned this month. Look at the biggest categories in Flows.');
+  if(mt.in>0&&mt.net>=0)ins.push('You kept '+pct(mt.net/mt.in)+' of this month\'s income. '+(mt.net/mt.in>=.2?'Healthy savings rate.':'Try to push above 20% if you can.'));
+  Object.keys(state.budgets||{}).forEach(function(cat){var bb=state.budgets[cat];if(bb>0){var sp=catSpent(todayMonth(),cat);if(sp>bb)ins.push(cat+' is over budget by '+money(sp-bb)+' this month.');}});
+  if(cats.length&&T.A&&T.ac[cats[0]]/T.A>.6)ins.push('More than 60% of your assets are in '+cats[0]+'. Consider diversifying.');
+  if(syms.length){var tv2=stockValue();if(T.A&&tv2/T.A>.5)ins.push('Stocks are '+pct(tv2/T.A)+' of your assets. Consider balancing with cash or bonds.');}
+  if(state.goal>0&&nw<state.goal)ins.push('You are '+money(state.goal-nw)+' away from your target net worth.');
+  if(inflRate()>0&&liq>0)ins.push('Your '+money(liq)+' in cash loses about '+money(liq*inflRate())+' a year in buying power at '+state.infl+'% inflation.');
+  if(inflRate()>0&&state.goal>0){var gNom=inflateYears(state.goal,state.goalYears||10);ins.push('To reach '+money(state.goal)+' in today\'s money in '+(state.goalYears||10)+' yrs, you need '+money(gNom)+' nominal at '+state.infl+'% inflation.');}
+  if(tl>0&&T.A>0&&tl/T.A>0.25)ins.push('About '+pct(tl/T.A)+' of your assets are money lent to people.');
+  if(tb>0)ins.push('You owe people '+money(tb)+'. Clearing personal borrowings protects relationships.');
+  lent.filter(function(i){return i.since&&(new Date()-pd(i.since))/(864e5)>180;}).sort(function(a,z){return z.val-a.val;}).slice(0,2).forEach(function(i){ins.push(i.name+' has owed you '+money(i.val)+' since '+lab(i.since)+'.');});
+  var ul=el('ul','ins');ins.slice(0,12).forEach(function(t){ul.append(el('li','',t));});c6.append(ul);
+}
+
+// ---------- settings, lock, backup ----------
+$('sf').addEventListener('submit',function(e){
+  e.preventDefault();
+  state.name=$('sn').value.trim();state.cur=$('sc').value;state.theme=$('st').value;
+  state.infl=Math.max(0,Math.min(30,parseFloat($('sI').value)||0));
+  state.goal=Math.max(0,parseFloat($('sg').value)||0);
+  state.goalYears=Math.max(1,Math.min(50,parseFloat($('sGy').value)||10));
+  state.inc=Math.max(0,parseFloat($('si').value)||0);
+  state.exp=Math.max(0,parseFloat($('sx').value)||0);
+  applyTheme();commit();$('sm').textContent='Saved.';
+});
+function drawSettings(){
+  $('sn').value=state.name||'';$('sc').value=state.cur;$('st').value=state.theme||'auto';
+  $('sI').value=state.infl==null?6:state.infl;
+  $('sg').value=state.goal||'';$('sGy').value=state.goalYears||10;
+  $('si').value=state.inc||'';$('sx').value=state.exp||'';
+  $('sm').textContent='';$('aiK').value=state.aiKey||'';$('aiOn').checked=!!state.aiOn;$('aiM').textContent='';
+  drawPrivacy();
+}
+$('aiSave').onclick=function(){state.aiKey=$('aiK').value.trim();state.aiOn=$('aiOn').checked;save();$('aiM').textContent=aiEnabled()?'AI is on.':'AI is off.';};
+$('aiTest').onclick=async function(){var btn=this;state.aiKey=$('aiK').value.trim();if(!state.aiKey){$('aiM').textContent='Enter an API key first.';return;}
+  btn.disabled=true;btn.textContent='Testing…';var ok=await testAI();btn.disabled=false;btn.textContent='Test connection';
+  $('aiM').textContent=ok?'✓ Connection works. Tap Save AI settings to enable.':'✗ Failed. Check the key or connection.';};
+function pvm(t){$('pvM').textContent=t;}
+function drawPrivacy(){var on=!!ckey;$('pvS').textContent=(on?'Lock is on. Your records are encrypted on this device and need your passphrase to open. If you forget the passphrase they cannot be recovered, so keep a backup.':'Lock is off. Your records are stored on this device without a passphrase.')+(canCrypto()?'':' Encryption is not available in this browser view.');$('pvB').textContent=on?'Change passphrase':'Turn on lock';$('pvLock').hidden=!on;$('pvOff').hidden=true;}
+$('pvf').addEventListener('submit',function(e){e.preventDefault();var a=$('pv1').value,b=$('pv2').value;
+  if(!canCrypto()){pvm('Encryption is not available in this browser view.');return;}
+  if(a.length<8){pvm('Use at least 8 characters.');return;}
+  if(a!==b){pvm('The two passphrases do not match.');return;}
+  pvm('Working...');var salt=crypto.getRandomValues(new Uint8Array(16)),oldK=ckey,oldS=csalt;
+  deriveKey(a,salt,250000).then(function(k){ckey=k;csalt=salt;save();return wq;}).then(function(){var ok=false;try{ok=!!localStorage.getItem(EKEY);if(ok)localStorage.removeItem(KEY);}catch(x){}if(!ok){ckey=oldK;csalt=oldS;throw 0;}$('pv1').value='';$('pv2').value='';drawPrivacy();pvm('Lock is on. Write your passphrase down somewhere safe: it cannot be recovered.');}).catch(function(){pvm('Could not turn on the lock in this browser view.');});});
+$('pvOff').onclick=function(){if(!ckey)return;ckey=null;csalt=null;save();try{localStorage.removeItem(EKEY);}catch(e){}drawPrivacy();pvm('Lock is off. Your records are stored without a passphrase.');};
+$('pvLock').onclick=function(){if(!ckey)return;wq.then(function(){var s=null;try{s=localStorage.getItem(EKEY);}catch(e){}if(!s){pvm('Could not lock: nothing has been saved yet.');return;}ckey=null;csalt=null;mem=null;state=blank();show('chat');showLock(s);});};
+var pend=null,pendTxt='';
+function bmsg(t){$('bMsg').textContent=t;}
+function backupText(){return JSON.stringify({app:'ledger',schema:CURRENT_V,exported:new Date().toISOString(),data:Object.assign({},state,{aiKey:''})});}
+function parseBackup(txt){var o;try{o=JSON.parse(txt);}catch(e){return null;}if(o&&o.schema&&o.schema>CURRENT_V)return {tooNew:true};var d=o&&o.app==='ledger'?o.data:null;return d&&typeof d==='object'&&Array.isArray(d.items)?d:null;}
+function makeBackup(){var txt=backupText(),pw=$('bPw').value;if(pw.length<8)return Promise.reject(new Error('nopw'));if(!canCrypto())return Promise.reject(new Error('nocrypto'));
+  var salt=crypto.getRandomValues(new Uint8Array(16));return deriveKey(pw,salt,250000).then(function(k){return encJSON(k,salt,txt);}).then(function(o){return JSON.stringify(o);});}
+function nocrypto(e){if(e&&e.message==='nopw'){bmsg('Enter a backup passphrase of at least 8 characters first.');return;}bmsg('Could not encrypt the backup in this browser view. Clear the backup passphrase to save it without encryption.');}
+$('bExp').onclick=function(){makeBackup().then(function(txt){$('bTxt').value=txt;
+  saveFile('ledger-backup-'+today+'.json',txt,'application/json').then(function(){bmsg('Backup file ready.');},function(){bmsg('Not saved. You can copy the text in the box instead.');});},nocrypto);};
+$('bCopy').onclick=function(){makeBackup().then(function(txt){$('bTxt').value=txt;
+  function fb(){$('bTxt').focus();$('bTxt').select();bmsg('Text selected. Long-press it and tap Copy.');}
+  try{navigator.clipboard.writeText(txt).then(function(){bmsg('Backup text copied.');},fb);}catch(e){fb();}},nocrypto);};
+$('bRes').onclick=function(){var txt=$('bTxt').value.trim();
+  if(pend&&txt===pendTxt){var oldKey=state.aiKey;state=migrate(pend);if(!state.aiKey)state.aiKey=oldKey;pend=null;save();load();applyTheme();save();header();show('settings');bmsg('Restored.');return;}
+  var eo=null;try{eo=JSON.parse(txt);}catch(x){}
+  if(eo&&eo.enc===1){var pw=$('bPw').value;if(!pw){bmsg('This backup is encrypted. Enter its passphrase above, then tap Restore again.');return;}if(!canCrypto()){nocrypto();return;}
+    deriveKey(pw,unb64(eo.salt),eo.iter||250000).then(function(k){return decJSON(k,eo);}).then(function(t){var d2=parseBackup(t);if(!d2||d2.tooNew)throw 0;pend=d2;pendTxt=txt;bmsg('Encrypted backup opened: '+d2.items.length+' items. Tap Restore again to replace your current records.');}).catch(function(){pend=null;bmsg('Could not open the backup. Check the passphrase.');});return;}
+  var d=parseBackup(txt);if(!d){pend=null;bmsg('That does not look like a Ledger backup.');return;}
+  if(d.tooNew){pend=null;bmsg('This backup was made by a newer version of the app. Update the app first.');return;}
+  pend=d;pendTxt=txt;bmsg('Backup found with '+d.items.length+' items. Tap Restore again to replace your current records.');};
+$('bFile').addEventListener('change',function(){var f=this.files&&this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){$('bTxt').value=String(r.result||'');pend=null;bmsg('File loaded. Tap Restore from text.');};r.readAsText(f);this.value='';});
+$('wipe').onclick=function(){if(this.dataset.arm!=='1'){this.dataset.arm='1';this.textContent='Tap again to erase everything';return;}
+  this.dataset.arm='';this.textContent='Erase all data';var b2=blank();b2.cur=state.cur;b2.name=state.name;b2.theme=state.theme;state=b2;pend=null;pendTxt='';save();header();$('wM').textContent='All records erased.';};
+
+// ---------- navigation ----------
+function show(w){
+  $('chat').hidden=w!=='chat';$('comp').hidden=w!=='chat';$('chips').hidden=w!=='chat';
+  $('pList').hidden=!(w==='assets'||w==='debts');$('pFlows').hidden=w!=='flows';$('pPortfolio').hidden=w!=='portfolio';$('pAnalyse').hidden=w!=='analyse';$('pSet').hidden=w!=='settings';
+  document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.dataset.t===w);});
+  header();
+  if(w==='chat'){renderChat();chipsRender();}
+  if(w==='assets'||w==='debts'){kind=w==='assets'?'asset':'liab';closeEd();drawList();}
+  if(w==='flows'){closeEd();drawFlows();}
+  if(w==='portfolio'){closeEd();drawPortfolio();}
+  if(w==='analyse')drawAnalyse();
+  if(w==='settings')drawSettings();
+}
+document.querySelectorAll('#nav button').forEach(function(b){b.onclick=function(){show(b.dataset.t);};});
+$('hello').onclick=function(){show('settings');};
+var awayAt=0;document.addEventListener('visibilitychange',function(){if(document.hidden)awayAt=Date.now();else if(ckey&&awayAt&&Date.now()-awayAt>60000)$('pvLock').click();if(!document.hidden){today=iso(new Date());if($('lock').hidden)header();}});
+var np=nativeApp();
+if(np&&np.App)np.App.addListener('backButton',function(){if($('lock').hidden&&$('chat').hidden)show('chat');else np.App.exitApp();});
+boot();
+})();
+</script>
+</body>
+</html>
