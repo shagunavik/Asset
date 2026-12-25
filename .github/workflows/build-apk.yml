@@ -1,0 +1,64 @@
+name: Build APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Create the Android project
+        run: |
+          mkdir -p app/www
+          cp index.html app/www/
+          cd app
+          echo '{"name":"ledger","version":"1.0.0","private":true}' > package.json
+          echo '{"appId":"com.ledger.personal","appName":"Ledger","webDir":"www"}' > capacitor.config.json
+          npm install @capacitor/core@8.7.0 @capacitor/cli@8.7.0 @capacitor/android@8.7.0 \
+            @capacitor/filesystem@8.1.6 @capacitor/share@8.0.3 @capacitor/app@8.1.2
+          npx cap add android
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/" android/app/build.gradle
+
+      - name: Add the app icon
+        run: |
+          R=app/android/app/src/main/res
+          mkdir -p $R/drawable $R/mipmap-anydpi-v26
+          echo '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108"><path android:fillColor="#14213D" android:pathData="M0,0h108v108h-108z"/></vector>' > $R/drawable/icon_bg.xml
+          echo '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108"><path android:fillColor="#FFFFFF" android:pathData="M54,80C54,80 27,64 27,45C27,36 33.5,30 41.5,30C47,30 51.5,33 54,38C56.5,33 61,30 66.5,30C74.5,30 81,36 81,45C81,64 54,80 54,80Z"/><path android:fillColor="#3B6FD4" android:pathData="M39,51h8v11h-8z"/><path android:fillColor="#1F9D63" android:pathData="M50,46h8v16h-8z"/><path android:fillColor="#E09A1A" android:pathData="M61,40h8v22h-8z"/></vector>' > $R/drawable/icon_fg.xml
+          for n in ic_launcher ic_launcher_round; do
+            echo '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@drawable/icon_bg"/><foreground android:drawable="@drawable/icon_fg"/></adaptive-icon>' > $R/mipmap-anydpi-v26/$n.xml
+          done
+
+      - name: Build and sign
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          cd app/android
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            ./gradlew assembleRelease
+            BT="$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)"
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/key.p12"
+            "$BT/zipalign" -f 4 app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+            "$BT/apksigner" sign --ks "$RUNNER_TEMP/key.p12" --ks-key-alias ledger \
+              --ks-pass env:KEYSTORE_PASSWORD --out "$GITHUB_WORKSPACE/ledger.apk" aligned.apk
+          else
+            echo "::warning::No signing secrets. This test APK cannot be updated in place."
+            ./gradlew assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/ledger.apk"
+          fi
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ledger-apk
+          path: ledger.apk
